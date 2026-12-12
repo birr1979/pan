@@ -1,0 +1,50 @@
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const nav=$('nav'),menu=$('.menu');
+menu?.addEventListener('click',()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open')));
+const shut=x=>$$('nav li.open').forEach(li=>{if(li!==x){li.classList.remove('open');$('.more',li).setAttribute('aria-expanded',false)}});
+$$('nav .more').forEach(b=>b.addEventListener('click',()=>{const li=b.closest('li');shut(li);b.setAttribute('aria-expanded',li.classList.toggle('open'))}));
+document.addEventListener('keydown',e=>e.key==='Escape'&&shut());
+document.addEventListener('click',e=>!e.target.closest('nav')&&shut());
+
+// Forms have no server: they compose an email in the visitor's own mail app.
+$$('form[data-mail]').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const body=[...new FormData(f)].filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n');
+  location.href=`mailto:${f.dataset.mail}?subject=${encodeURIComponent(f.dataset.subject)}&body=${encodeURIComponent(body)}`;
+}));
+const project=$('#project');
+if(project)project.value=new URLSearchParams(location.search).get('project')||'';
+
+// Gallery viewer
+const links=$$('.shots a');
+if(links.length&&window.HTMLDialogElement){
+  const d=document.createElement('dialog');d.setAttribute('aria-label','Photo');
+  d.innerHTML='<img alt=""><p><button class="btn" data-s="-1">Previous</button><button class="btn" data-s="1">Next</button><button class="btn light" data-s="0">Close</button></p>';
+  document.body.append(d);let i=0;
+  const show=n=>{i=(n+links.length)%links.length;$('img',d).src=links[i].href;$('img',d).alt=$('img',links[i]).alt};
+  links.forEach((a,n)=>a.addEventListener('click',e=>{e.preventDefault();show(n);d.showModal()}));
+  d.addEventListener('click',e=>{const s=e.target.dataset?.s;if(s==='0'||e.target===d)d.close();else if(s)show(i+Number(s))});
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+}
+
+// Search page
+const form=$('#search');
+if(form){
+  const root=document.documentElement.dataset.root,q=$('#q'),out=$('#results'),count=$('#count');
+  const run=async s=>{
+    out.replaceChildren();if(!s){count.textContent='';return}
+    const words=s.toLowerCase().split(/\s+/).filter(Boolean);
+    let list;try{list=await(await fetch(root+'search.json')).json()}catch{count.textContent='Search could not load. Please try again.';return}
+    const hits=list.map(p=>({p,n:words.every(w=>(p.t+' '+p.x).toLowerCase().includes(w))?1+words.filter(w=>p.t.toLowerCase().includes(w)).length*5:0})).filter(h=>h.n).sort((a,b)=>b.n-a.n);
+    count.textContent=hits.length?`${hits.length} result${hits.length>1?'s':''} for “${s}”`:`Nothing found for “${s}”. Try another word.`;
+    for(const{p}of hits){
+      const li=document.createElement('li'),a=document.createElement('a'),sp=document.createElement('span');
+      a.href=root+p.u.slice(1);a.textContent=p.t;
+      const at=Math.max(0,p.x.toLowerCase().indexOf(words[0])-60);sp.textContent=(at?'… ':'')+p.x.slice(at,at+170)+'…';
+      li.append(a,sp);out.append(li);
+    }};
+  q.value=new URLSearchParams(location.search).get('s')||'';run(q.value.trim());
+  form.addEventListener('submit',e=>{e.preventDefault();history.replaceState(null,'','?s='+encodeURIComponent(q.value));run(q.value.trim())});
+}
+}

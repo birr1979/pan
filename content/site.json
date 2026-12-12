@@ -1,0 +1,222 @@
+{
+  "name": "Poly Alumni Network",
+  "short": "PAN",
+  "motto": "From friendship to national impact",
+  "url": "https://polyalumninetwork.com",
+  "memberPortal": "https://polyalumninetwork.com",
+  "email": "pan@polyalumninetwork.com",
+  "zelle": "polyalumninetwork@gmail.com",
+  "phone": "571.535.6860",
+  "address": "8625 Webster Tavern Way, Manassas, VA 20109",
+  "facebook": "https://fb.watch/d9nWM0V2NF/",
+  "donate": "https://buy.stripe.com/cN25lIe8L5zJbFm002",
+  "manageSubscription": "https://billing.stripe.com/p/login/5kA4hacuiaCL4LucMM",
+  "nav": [
+    [
+      "Home",
+      "/",
+      [
+        [
+          "2024 event sponsors",
+          "/event-sponsors/"
+        ],
+        [
+          "Business Incubation and Techno-Entrepreneurship Center (BiTec)",
+          "/call-for-project/"
+        ],
+        [
+          "Donate now, support PAN",
+          "/donate/"
+        ]
+      ]
+    ],
+    [
+      "About PAN",
+      "/about-us/",
+      [
+        [
+          "Board of Governors",
+          "/board-of-governors/"
+        ],
+        [
+          "PAN history",
+          "/about-us/#history"
+        ],
+        [
+          "Contact us",
+          "/contact-us-3/"
+        ],
+        [
+          "Directory",
+          "/student-directory/"
+        ],
+        [
+          "Gallery",
+          "/university-gallery/"
+        ],
+        [
+          "News",
+          "/news-builder/"
+        ]
+      ]
+    ],
+    [
+      "Members & events",
+      "/program-events/",
+      [
+        [
+          "Programs and events",
+          "/program-events/"
+        ],
+        [
+          "Alumni login",
+          "/login-2/"
+        ],
+        [
+          "Alumni register",
+          "/register-2/"
+        ],
+        [
+          "Alumni profile",
+          "/alumni-profile-2/"
+        ],
+        [
+          "Sponsorship",
+          "/event-sponsors/"
+        ]
+      ]
+    ],
+    [
+      "PAN members",
+      "/alumni-stories/",
+      [
+        [
+          "Alumni stories",
+          "/alumni-stories/"
+        ],
+        [
+          "Published reports",
+          "/reports/"
+        ],
+        [
+          "Restricted materials",
+          "/alumni-materials/"
+        ],
+        [
+          "Jobs and career opportunity",
+          "/career-opportunity/"
+        ],
+        [
+          "Scholarships",
+          "/scholarships/"
+        ],
+        [
+          "Forum",
+          "/blog/"
+        ],
+        [
+          "Resources",
+          "/jobs/"
+        ]
+      ]
+    ]
+  ],
+  "footer": [
+    [
+      "Alumni",
+      [
+        [
+          "Contacts",
+          "/contact-us-3/"
+        ],
+        [
+          "Career",
+          "/career-opportunity/"
+        ],
+        [
+          "About us",
+          "/about-us/"
+        ],
+        [
+          "Apply to job",
+          "/apply-to-job/"
+        ]
+      ]
+    ],
+    [
+      "Account",
+      [
+        [
+          "Profile",
+          "/alumni-profile/"
+        ],
+        [
+          "Stories",
+          "/alumni-stories/"
+        ],
+        [
+          "Password",
+          "/password-reset-2/"
+        ],
+        [
+          "Downloads",
+          "/alumni-materials/"
+        ]
+      ]
+    ],
+    [
+      "Family support",
+      [
+        [
+          "Taye",
+          "/taye-family-support/"
+        ],
+        [
+          "Addisu Girma Tola",
+          "/donate-to-addisu-girma-tola-family/"
+        ],
+        [
+          "Assebe",
+          "/assebes-family-support/"
+        ],
+        [
+          "Kassahun Tasew",
+          "/kassahun-tasew-family-support/"
+        ],
+        [
+          "Araya Kiros",
+          "/areyas-family/"
+        ]
+      ]
+    ]
+  ],
+  "dues": [
+    {
+      "region": "North America, Australia and Europe",
+      "fee": 20,
+      "month": 10,
+      "year": 110,
+      "mplan": 6,
+      "yplan": 4,
+      "page": "/alumni-profile-2/"
+    },
+    {
+      "region": "South America and Asia",
+      "fee": 15,
+      "month": 5,
+      "year": 50,
+      "mplan": 7,
+      "yplan": 8,
+      "page": "/alumni-profile/"
+    },
+    {
+      "region": "Africa",
+      "fee": 5,
+      "month": 2,
+      "year": 22,
+      "mplan": 9,
+      "yplan": 10,
+      "page": "/alumni-profile-3/"
+    }
+  ]
+}
