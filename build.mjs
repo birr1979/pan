@@ -1,5 +1,5 @@
 // Builds the static site from content/ + src/ + static/ into docs/. No dependencies: `node build.mjs`
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
 const J=f=>JSON.parse(fs.readFileSync(f,'utf8')),OUT='docs';
 const site=J('content/site.json'),team=J('content/team.json'),galleries=J('content/galleries.json'),projects=J('content/bitec-projects.json'),redirects=J('content/redirects.json'),events=J('content/events.json').sort((a,b)=>b.date.localeCompare(a.date));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -27,7 +27,7 @@ const comments=p=>p.comments.length?`<section class="comments"><h2>${p.comments.
 const themes=[['blue','PAN Blue','#0072b5','#0a93dc'],['heritage','Heritage','#078930','#fcdd09'],['night','Night','#0b1622','#38bdf8'],['royal','Royal','#4c1d95','#f5b301'],['auto','Auto (follows your device)','#0072b5','#0b1622']];
 const ics=e=>{const d=e.date.replace(/-/g,''),t=e.time?e.time.replace(':','')+'00':'';const end=t?'':new Date(Date.parse(e.date+'T12:00:00Z')+864e5).toISOString().slice(0,10).replace(/-/g,'');
  const x=v=>String(v||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Poly Alumni Network//Events//EN','BEGIN:VEVENT',`UID:${e.slug}@polyalumninetwork.com`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Poly Alumni Network//Events//EN','BEGIN:VEVENT',`UID:${e.slug}@polyalumninetwork.com`,`DTSTAMP:${d}T000000Z`,
   t?`DTSTART:${d}T${t}`:`DTSTART;VALUE=DATE:${d}`,...(t?[]:[`DTEND;VALUE=DATE:${end}`]),`SUMMARY:${x(e.title)}`,...(e.place?[`LOCATION:${x(e.place)}`]:[]),...(e.description?[`DESCRIPTION:${x(e.description)}`]:[]),'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n'};
 const evDate=e=>`<div class="evdate"><b>${new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',timeZone:'UTC'})}</b>${new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})}</div>`;
 const evCard=e=>`<article class="event" data-date="${e.date}${e.time?'T'+e.time:''}">${evDate(e)}<div><h3>${e.link?`<a href="${e.link}">${esc(e.title)}</a>`:esc(e.title)}</h3><p class="note">${e.time?esc(e.time)+' · ':''}${esc(e.place)}</p>${e.description?`<p>${esc(e.description)}</p>`:''}<p class="countdown" aria-live="off"></p><p class="actions"><a class="btn" href="/events/${e.slug}.ics" download>Add to calendar</a>${e.link?` <a class="btn ghost" href="${e.link}">Details</a>`:''}</p></div></article>`;
@@ -87,7 +87,7 @@ const write=(url,html)=>{const f=path.join(OUT,url,'index.html');fs.mkdirSync(pa
 fs.rmSync(OUT,{recursive:true,force:true});fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('.DS_Store')});
 for(const f of['style.css','site.js','admin.js'])fs.copyFileSync('src/'+f,`${OUT}/${f}`);
 fs.writeFileSync(OUT+'/.nojekyll','');
-fs.writeFileSync(OUT+'/sw.js',fs.readFileSync('src/sw.js','utf8').replace('__BUILD__',Date.now().toString(36)));
+
 fs.writeFileSync(OUT+'/manifest.webmanifest',JSON.stringify({name:site.name,short_name:'PAN',description:site.motto,start_url:'./',scope:'./',display:'standalone',background_color:'#ffffff',theme_color:'#0072b5',
  icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}],
  shortcuts:[{name:'Donate',url:'donate/'},{name:'Membership dues',url:'checkout/'},{name:'News',url:'news-builder/'}]},null,1));
@@ -114,4 +114,7 @@ const pub=[...pages].filter(([,p])=>!p.noindex);
 fs.writeFileSync(OUT+'/search.json',JSON.stringify(pub.map(([u,p])=>({u,t:p.title,x:text(p.body).slice(0,5000)}))));
 fs.writeFileSync(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(([u])=>`<url><loc>${site.url+u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(OUT+'/robots.txt',`User-agent: *\nDisallow: /alumni-materials/\nDisallow: /admin/\nSitemap: ${site.url}/sitemap.xml\n`);
+// App version = fingerprint of the built site, so identical builds give identical files
+{const h=crypto.createHash('sha256');for(const f of walk(OUT).filter(f=>/\.(html|css|js|json|webmanifest)$/.test(f)&&!f.endsWith('/sw.js')).sort())h.update(f+fs.readFileSync(f));
+fs.writeFileSync(OUT+'/sw.js',fs.readFileSync('src/sw.js','utf8').replace('__BUILD__',h.digest('hex').slice(0,10)))}
 console.log(`${pages.size} pages, ${Object.keys(redirects).length} redirects`);

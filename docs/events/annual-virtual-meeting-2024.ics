@@ -3,7 +3,7 @@ VERSION:2.0
 PRODID:-//Poly Alumni Network//Events//EN
 BEGIN:VEVENT
 UID:annual-virtual-meeting-2024@polyalumninetwork.com
-DTSTAMP:20261213T051003Z
+DTSTAMP:20240706T000000Z
 DTSTART;VALUE=DATE:20240706
 DTEND;VALUE=DATE:20240707
 SUMMARY:PAN annual members’ virtual meeting
