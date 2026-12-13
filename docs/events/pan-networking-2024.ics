@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Poly Alumni Network//Events//EN
+BEGIN:VEVENT
+UID:pan-networking-2024@polyalumninetwork.com
+DTSTAMP:20261213T051003Z
+DTSTART;VALUE=DATE:20240720
+DTEND;VALUE=DATE:20240721
+SUMMARY:2024 PAN Networking Event
+LOCATION:Wisconsin Place Community Recreation Center\, Bethesda MD
+DESCRIPTION:An evening of networking\, talks and celebration with PAN members and families.
+END:VEVENT
+END:VCALENDAR

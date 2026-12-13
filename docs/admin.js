@@ -47,11 +47,13 @@ const shrink=(f,max)=>new Promise((ok,no)=>{const i=new Image();
 // Uploads a photo file under static/<dir>/ and returns its public path.
 async function upload(file,dir,name,max=1600){
   const blob=await shrink(file,max),path=`static/${dir}/${name}-${Date.now()}.jpg`;
-  await put(path,b64(new Uint8Array(await blob.arrayBuffer())),`Add photo ${name}`);return '/'+path.slice(7);
+  await put(path,b64(new Uint8Array(await blob.arrayBuffer())),`Add photo ${name}`);
+  if(max>800){const t=await shrink(file,640);await put('static/thumbs/'+path.slice(7),b64(new Uint8Array(await t.arrayBuffer())),`Add thumbnail ${name}`)}
+  return '/'+path.slice(7);
 }
 
 // Dashboard shell
-const tabs=[['overview','Overview'],['board','Board members'],['news','News'],['photos','Photos'],['settings','Settings']];
+const tabs=[['overview','Overview'],['board','Board members'],['news','News'],['events','Events'],['photos','Photos'],['settings','Settings']];
 let busy=false,dirty=false;
 const status=(t,bad)=>{const e=$('#dash-state');if(e){e.textContent=t;e.className=bad?'bad':''}};
 const mark=()=>{dirty=true;status('You have unsaved changes.')};
@@ -166,6 +168,37 @@ ${isNew?`<label>Text <span class="note">leave an empty line between paragraphs; 
   $('#del')?.addEventListener('click',()=>{if(confirm(`Delete “${m.title}”? It will be removed from the website.`))save(async()=>{await remove(`content/posts/${slug}.html`,`Delete news post: ${m.title}`,file.sha);dirty=false;location.hash='news'})});
 };
 
+// Events
+views.events=async(v,slug)=>{
+  let {sha,data:ev}=await getJSON('content/events.json');
+  const today_=today();
+  if(!slug){
+    const up=ev.filter(e=>e.date>=today_).sort((a,b)=>a.date.localeCompare(b.date)),past=ev.filter(e=>e.date<today_).sort((a,b)=>b.date.localeCompare(a.date));
+    const row=e=>`<li><time datetime="${esc(e.date)}">${esc(e.date)}${e.time?' '+esc(e.time):''}</time><span><a href="#events/${esc(e.slug)}">${esc(e.title)}</a>${e.place?` <span class="note">· ${esc(e.place)}</span>`:''}</span></li>`;
+    v.innerHTML=`<p class="actions"><a class="btn" href="#events/new">Add an event</a></p><h2>Coming up</h2>${up.length?`<ul class="rows">${up.map(row).join('')}</ul>`:'<p>No upcoming events. Add one and it appears on the home page with a countdown.</p>'}
+<h2>Past events</h2><ul class="rows">${past.map(row).join('')}</ul>`;return;
+  }
+  const isNew=slug==='new',i=ev.findIndex(e=>e.slug===slug),e=isNew?{slug:'',title:'',date:today_,time:'',place:'',description:'',link:'',report:'',image:''}:ev[i];
+  if(!e)throw Error('That event was not found.');
+  v.innerHTML=`<p><a href="#events">← All events</a></p><form id="ev" class="wide-form"><h2>${isNew?'New event':'Edit event'}</h2>
+<label>Title <input name="title" value="${esc(e.title)}" required></label>
+<label>Date <input name="date" type="date" value="${esc(e.date)}" required></label>
+<label>Start time <span class="note">optional, local time of the event</span><input name="time" type="time" value="${esc(e.time)}"></label>
+<label>Place <input name="place" value="${esc(e.place)}" placeholder="Venue and city, or “Online, via Zoom”"></label>
+<label>Short description <textarea name="description" rows="4">${esc(e.description)}</textarea></label>
+<label>Link for details or registration <span class="note">optional: a page on this site (like /pan-networking/) or a full web address</span><input name="link" value="${esc(e.link)}"></label>
+<label>Link to a report or photos afterwards <span class="note">optional</span><input name="report" value="${esc(e.report)}"></label>
+<div class="savebar"><button class="btn" data-save>${isNew?'Add event':'Save event'}</button>${isNew?'':'<button type="button" class="btn ghost" id="del">Delete event</button>'}</div></form>`;
+  const f=$('#ev');f.oninput=mark;
+  f.onsubmit=x=>{x.preventDefault();save(async()=>{const d=new FormData(f);
+    const n={...e,...Object.fromEntries(['title','date','time','place','description','link','report'].map(k=>[k,d.get(k).trim()]))};
+    if(!n.title)throw Error('The event needs a title.');
+    if(isNew){n.slug=slugify(n.title+'-'+n.date.slice(0,4),new Set(ev.map(x=>x.slug)));ev.push(n)}else ev[i]=n;
+    ev.sort((a,b)=>b.date.localeCompare(a.date));
+    sha=(await putJSON('content/events.json',ev,`${isNew?'Add':'Update'} event: ${n.title}`,sha)).content.sha;dirty=false;location.hash='events'})};
+  $('#del')?.addEventListener('click',()=>{if(confirm(`Delete “${e.title}”?`))save(async()=>{ev.splice(i,1);sha=(await putJSON('content/events.json',ev,`Delete event: ${e.title}`,sha)).content.sha;dirty=false;location.hash='events'})});
+};
+
 // Photos
 views.photos=async v=>{
   let {sha,data:gal}=await getJSON('content/galleries.json');
@@ -191,6 +224,9 @@ views.settings=async v=>{
   site.payLinks||={};
   v.innerHTML=`<form id="set" class="wide-form">
 <h2>Organization</h2>${field('motto','Motto')}${field('phone','Phone','tel')}${field('email','Email','email')}${field('address','Mailing address')}${field('facebook','Facebook page','url')}
+<h2>Look</h2><label>Default colour theme <span class="note">visitors can still pick their own with the palette button</span><select name="theme">${[['blue','PAN Blue'],['heritage','Heritage (green, gold, red)'],['night','Night (dark)'],['royal','Royal (purple and gold)'],['auto','Auto (follows the visitor’s device)']].map(([k,t])=>`<option value="${k}"${(site.theme||'blue')===k?' selected':''}>${t}</option>`).join('')}</select></label>
+<h2>Numbers on the home page</h2><p class="note">Shown in a row under the motto. Leave both boxes empty to hide a number. Use real figures only.</p>
+${[0,1,2,3].map(i=>`<div class="pair"><label>Number <input name="sv-${i}" value="${esc(site.stats?.[i]?.value)}" placeholder="for example 120+"></label><label>What it counts <input name="sl-${i}" value="${esc(site.stats?.[i]?.label)}" placeholder="for example members worldwide"></label></div>`).join('')}
 <h2>Money</h2>${field('donate','“Donate any amount” Stripe link','url')}${field('manageSubscription','“Manage subscription” Stripe link','url')}${field('zelle','Zelle details')}
 <h2>Membership dues</h2><p class="note">Changing an amount here changes the text on the website only. The Stripe link keeps charging what it was created with: if the price changes, make a new link in Stripe and paste it here.</p>
 ${site.dues.map((d,i)=>`<fieldset><legend>${esc(d.region)}</legend>
@@ -203,6 +239,7 @@ ${site.dues.map((d,i)=>`<fieldset><legend>${esc(d.region)}</legend>
   const f=$('#set');f.oninput=mark;
   f.onsubmit=e=>{e.preventDefault();save(async()=>{const d=new FormData(f);
     for(const k of['motto','phone','email','address','facebook','donate','manageSubscription','zelle'])site[k]=d.get(k).trim();
+    site.theme=d.get('theme');site.stats=[0,1,2,3].map(i=>({value:d.get('sv-'+i).trim(),label:d.get('sl-'+i).trim()})).filter(x=>x.value&&x.label);
     site.dues.forEach((x,i)=>{x.fee=+d.get('fee-'+i);x.month=+d.get('month-'+i);x.year=+d.get('year-'+i);
       for(const[n,p]of[['ml',x.mplan],['yl',x.yplan]]){const u=d.get(`${n}-${i}`).trim();if(u)site.payLinks[p]=u;else delete site.payLinks[p]}});
     sha=(await putJSON('content/site.json',site,'Update site settings from the admin dashboard',sha)).content.sha})};

@@ -1,7 +1,7 @@
 // Builds the static site from content/ + src/ + static/ into docs/. No dependencies: `node build.mjs`
 import fs from 'node:fs';import path from 'node:path';
 const J=f=>JSON.parse(fs.readFileSync(f,'utf8')),OUT='docs';
-const site=J('content/site.json'),team=J('content/team.json'),galleries=J('content/galleries.json'),projects=J('content/bitec-projects.json'),redirects=J('content/redirects.json');
+const site=J('content/site.json'),team=J('content/team.json'),galleries=J('content/galleries.json'),projects=J('content/bitec-projects.json'),redirects=J('content/redirects.json'),events=J('content/events.json').sort((a,b)=>b.date.localeCompare(a.date));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const read=f=>{const t=fs.readFileSync(f,'utf8'),m=t.match(/^<!--\n([\s\S]*?)\n-->\n([\s\S]*)$/);if(!m)throw Error('Bad header in '+f);return{...JSON.parse(m[1]),body:m[2]}};
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
@@ -16,15 +16,28 @@ const gear=(()=>{const n=16,p=[];for(let i=0;i<n;i++)for(const[a,r]of[[-.27,82],
 return`<svg class="gear" viewBox="0 0 200 200" aria-hidden="true"><path fill-rule="evenodd" d="M${p.join('L')}ZM100 36a64 64 0 1 0 0 128a64 64 0 1 0 0-128Z"/></svg>`})();
 
 const portal=site.memberPortal,plan=n=>site.payLinks?.[n]||`${portal}/checkout/?plan=${n}`;
-const card=(p,h='h2')=>`<article>${p.image?`<a href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${p.image}" alt="" loading="lazy"></a>`:`<div class="noimg">${gear}</div>`}<${h}><a href="${p.url}">${esc(p.title)}</a></${h}><time datetime="${p.date}">${date(p.date)}</time><p>${esc(p.excerpt)}</p></article>`;
+const card=(p,h='h2')=>`<article>${p.image?`<a href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${thumb(p.image)}" alt="" loading="lazy"></a>`:`<div class="noimg">${gear}</div>`}<${h}><a href="${p.url}">${esc(p.title)}</a></${h}><time datetime="${p.date}">${date(p.date)}</time><p>${esc(p.excerpt)}</p></article>`;
 const news=(l,h)=>`<div class="news">${l.map(p=>card(p,h)).join('\n')}</div>`;
 const initials=n=>n.replace(/[,(].*/,'').split(' ').slice(0,2).map(w=>w[0]).join('');
 const face=(t,e='')=>t.image?`<img class="face" src="${t.image}" alt="${esc(t.name)}" ${e}>`:`<div class="face" aria-hidden="true">${initials(t.name)}</div>`;
 const people=l=>`<ul class="team">${l.map(t=>`<li>${face(t,'loading="lazy"')}<h2><a href="/team/${t.slug}/">${esc(t.name)}</a></h2><p><strong>${esc(t.roles.join(', '))}</strong></p><p>${esc(t.study)}</p></li>`).join('\n')}</ul>`;
-const shots=g=>`<div class="shots${g.images.length<4?' one':''}">${g.images.map((u,i)=>`<a href="${u}"><img src="${u}" alt="${esc(g.title)}, photo ${i+1}" loading="lazy"></a>`).join('')}</div>`;
+const thumb=u=>u&&fs.existsSync('static/thumbs'+u)?'/thumbs'+u:u;
+const shots=g=>`<div class="shots${g.images.length<4?' one':''}">${g.images.map((u,i)=>`<a href="${u}"><img src="${thumb(u)}" alt="${esc(g.title)}, photo ${i+1}" loading="lazy"></a>`).join('')}</div>`;
 const comments=p=>p.comments.length?`<section class="comments"><h2>${p.comments.length===1?'1 comment':p.comments.length+' comments'}</h2><ul>${p.comments.map(c=>`<li><strong>${esc(c.name)}</strong><time datetime="${c.date}">${date(c.date)}</time><br>${esc(c.text)}</li>`).join('')}</ul></section>`:'';
+const themes=[['blue','PAN Blue','#0072b5','#0a93dc'],['heritage','Heritage','#078930','#fcdd09'],['night','Night','#0b1622','#38bdf8'],['royal','Royal','#4c1d95','#f5b301'],['auto','Auto (follows your device)','#0072b5','#0b1622']];
+const ics=e=>{const d=e.date.replace(/-/g,''),t=e.time?e.time.replace(':','')+'00':'';const end=t?'':new Date(Date.parse(e.date+'T12:00:00Z')+864e5).toISOString().slice(0,10).replace(/-/g,'');
+ const x=v=>String(v||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Poly Alumni Network//Events//EN','BEGIN:VEVENT',`UID:${e.slug}@polyalumninetwork.com`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,
+  t?`DTSTART:${d}T${t}`:`DTSTART;VALUE=DATE:${d}`,...(t?[]:[`DTEND;VALUE=DATE:${end}`]),`SUMMARY:${x(e.title)}`,...(e.place?[`LOCATION:${x(e.place)}`]:[]),...(e.description?[`DESCRIPTION:${x(e.description)}`]:[]),'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n'};
+const evDate=e=>`<div class="evdate"><b>${new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',timeZone:'UTC'})}</b>${new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})}</div>`;
+const evCard=e=>`<article class="event" data-date="${e.date}${e.time?'T'+e.time:''}">${evDate(e)}<div><h3>${e.link?`<a href="${e.link}">${esc(e.title)}</a>`:esc(e.title)}</h3><p class="note">${e.time?esc(e.time)+' · ':''}${esc(e.place)}</p>${e.description?`<p>${esc(e.description)}</p>`:''}<p class="countdown" aria-live="off"></p><p class="actions"><a class="btn" href="/events/${e.slug}.ics" download>Add to calendar</a>${e.link?` <a class="btn ghost" href="${e.link}">Details</a>`:''}</p></div></article>`;
 const vars={
  gear,portal,manage:site.manageSubscription,donate:site.donate,
+ sparkles:()=>`<div class="sparkles" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%97}%;top:${(i*53+7)%91}%;--d:${(i%5)*.7}s;--s:${6+(i*7)%9}px"></i>`).join('')}</div>`,
+ stats:()=>site.stats?.length?`<section class="band stats"><ul>${site.stats.map(x=>`<li><b>${esc(x.value)}</b>${esc(x.label)}</li>`).join('')}</ul></section>`:'',
+ upcoming:()=>events.length?`<section class="band upcoming" data-upcoming hidden><h2>Coming up</h2><div class="events">${[...events].reverse().map(evCard).join('')}</div><p><a href="/program-events/">All events</a></p></section>`:'',
+ events:()=>`<h2>Coming up</h2><div class="events" data-upcoming-list>${[...events].reverse().map(evCard).join('')}</div><p class="none-upcoming" hidden>No upcoming event is announced right now. Check back soon, or follow PAN on Facebook.</p>
+<h2>Past events</h2><ul class="rows past-events">${events.map(e=>`<li data-date="${e.date}"><b>${date(e.date)}</b><span>${e.link?`<a href="${e.link}">${esc(e.title)}</a>`:esc(e.title)}${e.place?`<br>${esc(e.place)}`:''}${e.report?` <a href="${e.report}">See how it went</a>`:''}</span></li>`).join('')}</ul>`,
  news:()=>news(posts),latest:()=>news(posts.slice(0,6),'h3'),team:()=>people(team),
  forum:()=>`<ul class="rows">${posts.map(p=>`<li><time datetime="${p.date}">${date(p.date)}</time><span><a href="${p.url}">${esc(p.title)}</a><br>${p.comments.length?p.comments.length+(p.comments.length>1?' comments':' comment'):'No comments yet'}</span></li>`).join('')}</ul>`,
  galleries:()=>galleries.map(g=>`<h2><a href="/gallery/${g.slug}/">${esc(g.title)}</a></h2>${shots(g)}`).join('\n'),
@@ -47,15 +60,16 @@ ${p.noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href
 <link rel="icon" href="/wp-content/uploads/2024/07/cropped-PAN-Identitiy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
+<script>(function(){var t;try{t=localStorage.getItem("pan-theme")}catch(e){}t=t||"${site.theme||"blue"}";document.documentElement.dataset.mode=t;document.documentElement.dataset.theme=t=="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"night":"blue"):t})()</script>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="/style.css"><script src="/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
-<a class="logo" href="/"><img src="/logo.png" alt="Poly Alumni Network home" width="475" height="310"></a>
+<a class="logo" href="/" aria-label="Poly Alumni Network home"><span class="logo-mark"></span></a>
 <nav aria-label="Main"><ul>${site.nav.map(([t,u,s])=>`<li><div class="top">${link([t,u],url)}<button class="more" aria-expanded="false" aria-label="More in ${esc(t)}"></button></div><ul>${s.map(x=>`<li>${link(x,url)}</li>`).join('')}</ul></li>`).join('')}</ul></nav>
-<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><a class="btn ghost login" href="/admin/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu">${lines}</button></div>
+<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><div class="theme-pick"><button class="icon theme-btn" aria-expanded="false" aria-haspopup="true" aria-label="Colour theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg></button><div class="themes" role="menu" hidden>${themes.map(([k,t,a,b])=>`<button role="menuitemradio" data-theme="${k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div></div><a class="btn ghost login" href="/admin/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu">${lines}</button></div>
 </div></header>
 <main id="main">
 ${p.home?fill(p.body):`<div class="head">${gear}<h1>${esc(p.title)}</h1>${p.date?`<p><time style="color:inherit" datetime="${p.date}">${date(p.date)}</time>${p.author?' by '+esc(p.author):''}</p>`:''}</div>
@@ -94,6 +108,7 @@ for(const[s,t]of Object.entries(role))add(`/team_designation/${s}/`,{title:t,wid
 
 for(const[u,p]of pages)write(u,layout(p,u));
 for(const[u,t]of Object.entries(redirects)){if(pages.has(u))throw Error('Redirect shadows page '+u);write(u,`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=__TO__"><link rel="canonical" href="${site.url+t}"></head><body><p>This page has moved. <a href="${t}">Continue</a></p></body></html>`.replace('__TO__','../'.repeat(u.split('/').filter(Boolean).length)+t.slice(1)))}
+fs.mkdirSync(OUT+'/events',{recursive:true});for(const e of events)fs.writeFileSync(`${OUT}/events/${e.slug}.ics`,ics(e));
 fs.writeFileSync(OUT+'/404.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found – Poly Alumni Network</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:#0072b5;color:#fff;font:18px/1.5 Montserrat,system-ui,sans-serif}h1{font-size:40px;margin:0}a{color:#fff}</style></head><body><h1>Page not found</h1><p>That page isn’t here. <a id="h" href="/">Go to the PAN home page</a></p><script>if(location.hostname.endsWith('github.io'))document.getElementById('h').href='/'+location.pathname.split('/')[1]+'/'</script></body></html>`);
 const pub=[...pages].filter(([,p])=>!p.noindex);
 fs.writeFileSync(OUT+'/search.json',JSON.stringify(pub.map(([u,p])=>({u,t:p.title,x:text(p.body).slice(0,5000)}))));

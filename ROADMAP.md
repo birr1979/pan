@@ -9,8 +9,12 @@
 - [ ] Download the members-only materials from WordPress
 - [ ] Point polyalumninetwork.com at GitHub Pages (DNS at AwardSpace; keep the MX/SPF email records) and set the custom domain in Settings > Pages
 - [ ] Remove the WordPress webhook in Stripe after WordPress is shut down
+- [ ] Move pan@polyalumninetwork.com off AwardSpace before cancelling hosting (AwardSpace confirmed 2026-12-13: email stops with the hosting plan; DNS stays manageable on a domain-only plan). Suggested: Zoho Mail free plan; copy old mail first
 - [ ] Before cancelling AwardSpace hosting: test pan@ email both ways, confirm DNS and email survive a domain-only plan (or move DNS + email routing to Cloudflare), back up WordPress
-- [ ] Add a DMARC record
+- [ ] Add a DMARC record (AwardSpace support says added 2026-12-13; confirm it shows in DNS)
+- [ ] Stripe: recover the owner's Stripe login (needed for payouts, refunds, webhooks)
+- [ ] Stripe: after WordPress is shut down, delete the WordPress webhook and roll the live secret key (the old key is in the WordPress database backup)
+- [ ] Stripe: decide whether the old WordPress-era products/prices should be archived (existing 5 subscriptions keep running on them)
 
 ## Next: modernize (once everything is imported)
 - [x] PWA: manifest, icons, offline service worker, installable (2026-12-13)
@@ -18,5 +22,6 @@
 - [ ] Make it dynamic: content and member features that update without a rebuild (e.g. events, news and directory from a data source; member sign-in)
 - [x] Modern refresh, first pass: glass header, cards, pill buttons, gradients, scroll fade-in (2026-12-13)
 - [x] Admin dashboard: board, news, photos, settings (2026-12-13)
-- [ ] Modern refresh, next: dark mode, gallery thumbnails/WebP, events calendar, home page statistics (real numbers needed), image optimization (WebP/AVIF, sizes), video poster images, performance and accessibility audit
+- [x] Themes (PAN Blue, Heritage, Night, Royal, Auto) with theme-coloured logo; sparkle effects; gallery/news thumbnails; events calendar with countdown and add-to-calendar; home numbers row (fill real figures in Settings) (2026-12-13)
+- [ ] Next ideas: image optimization (WebP/AVIF, sizes), video poster images, performance and accessibility audit
 - [ ] Motto "From Friendship To National Impact!" carried through the new design

@@ -93,3 +93,30 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
   items.forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)}});
 }
 }
+
+// Colour themes: remembered on this device; "auto" follows the device's light or dark setting
+{
+const el=document.documentElement,btn=document.querySelector('.theme-btn'),menu=document.querySelector('.themes');
+const dark=matchMedia('(prefers-color-scheme: dark)');
+const apply=t=>{el.dataset.mode=t;el.dataset.theme=t==='auto'?(dark.matches?'night':'blue'):t;
+  menu?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.theme===t))};
+apply(el.dataset.mode||'blue');
+dark.addEventListener?.('change',()=>el.dataset.mode==='auto'&&apply('auto'));
+btn?.addEventListener('click',e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',open);if(open)menu.querySelector('[aria-checked=true]')?.focus()});
+menu?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('pan-theme',b.dataset.theme)}catch{}apply(b.dataset.theme);menu.hidden=true;btn.setAttribute('aria-expanded',false);btn.focus()});
+document.addEventListener('click',e=>{if(menu&&!menu.hidden&&!e.target.closest('.theme-pick')){menu.hidden=true;btn.setAttribute('aria-expanded',false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu&&!menu.hidden){menu.hidden=true;btn.setAttribute('aria-expanded',false);btn.focus()}});
+}
+
+// Events: only future events show under "Coming up", with a live countdown
+{
+const now=Date.now(),cards=[...document.querySelectorAll('.event[data-date]')];
+const when=d=>Date.parse(d.length>10?d:d+'T23:59');
+let n=0;cards.forEach(c=>{const t=when(c.dataset.date);if(t<now)c.hidden=true;else n++});
+document.querySelectorAll('.past-events li[data-date]').forEach(li=>{if(when(li.dataset.date)>=now)li.hidden=true});
+document.querySelector('.none-upcoming')?.toggleAttribute('hidden',n>0);
+const home=document.querySelector('[data-upcoming]');if(home&&n)home.hidden=false;
+const tick=()=>cards.forEach(c=>{if(c.hidden)return;const ms=when(c.dataset.date)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;
+  c.querySelector('.countdown').textContent=ms<=0?'Happening now':d>0?`In ${d} day${d>1?'s':''}${d<7?`, ${h} hour${h!==1?'s':''}`:''}`:`In ${Math.max(1,Math.floor(ms/36e5))} hour${Math.floor(ms/36e5)>1?'s':''}`});
+if(n){tick();setInterval(tick,60000)}
+}
