@@ -1,17 +1,20 @@
 <!--
 {
   "title": "Sign in",
-  "description": "Sign in to edit board member details.",
+  "description": "Sign in to manage the PAN website.",
   "noindex": true,
   "wide": true
 }
 -->
 <form id="admin-login" method="post" action="#" hidden>
-<p>For the website administrator. PAN members do not need to sign in: see <a href="/login-2/">PAN members</a>.</p>
 <label>Email <input name="email" type="email" autocomplete="username" required></label>
 <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
 <button class="btn">Sign in</button>
 </form>
 <p id="admin-msg" role="status"></p>
-<div id="admin-panel" hidden></div>
+<aside id="members-note" class="members-note" hidden>
+<h2>PAN members</h2>
+<p>You do not need an account. <a href="/register-2/">Register as a member</a>, or <a href="{{manage}}">manage your subscription</a> to change your card, see receipts or cancel.</p>
+</aside>
+<div id="admin-panel" class="dash" hidden></div>
 <script src="/admin.js" defer></script>

@@ -54,7 +54,7 @@ if(form){
 let a=null;try{a=JSON.parse(sessionStorage.getItem('pan-admin'))}catch{}
 if(a){
   const root=document.documentElement.dataset.root,bar=document.createElement('div'),person=document.querySelector('.person[data-slug]');
-  bar.className='adminbar';bar.innerHTML=`<span>Site admin</span><a href="${root}admin/">Edit board members</a>${person?`<a href="${root}admin/#${person.dataset.slug}">Edit this member</a>`:''}<button type="button">Sign out</button>`;
+  bar.className='adminbar';bar.innerHTML=`<span>Site admin</span><a href="${root}admin/">Dashboard</a>${person?`<a href="${root}admin/#board/${person.dataset.slug}">Edit this member</a>`:''}<button type="button">Sign out</button>`;
   bar.querySelector('button').onclick=()=>{sessionStorage.removeItem('pan-admin');location.reload()};
   document.body.append(bar);document.body.classList.add('has-adminbar');
 }

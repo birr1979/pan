@@ -139,3 +139,17 @@ body.has-adminbar{padding-bottom:64px}body.has-adminbar .savebar{bottom:52px}
 .motto span{display:block;color:#bfe3ff}
 .pricing{margin:0 0 2.5em}.pricing stripe-pricing-table{display:block;margin-top:20px;min-height:420px}
 .dues tr.mine{background:var(--tint)}.dues tr.mine th::after{content:"Your region";display:block;width:max-content;margin-top:6px;padding:2px 8px;border-radius:99px;background:var(--blue);color:#fff;font-size:12px;font-weight:700}
+/* Admin dashboard */
+.members-note{max-width:560px;margin-top:32px;padding:20px 24px;background:var(--tint);border-radius:var(--r)}.members-note h2{margin:0 0 .3em;font-size:20px}.members-note p{margin:0}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.dash-top p{margin:0}
+.dash-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 28px;border-bottom:2px solid var(--line)}
+.dash-tabs a{padding:12px 18px;font-weight:600;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px}
+.dash-tabs a:hover{color:var(--deep)}.dash-tabs a[aria-current]{color:var(--blue);border-bottom-color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}.cards section{border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}.cards h2{margin:0 0 .4em;font-size:20px}.cards p{margin:.3em 0}
+.bad{color:var(--rose);font-weight:600}
+.wide-form{max-width:760px}.wide-form h2{margin-top:1em}.wide-form .pic{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.wide-form .pic input{position:absolute;width:1px;height:1px;opacity:0}
+.wide-form .pic .btn{border-color:var(--line)}.thumb{width:160px;height:110px;object-fit:cover;border-radius:var(--r)}
+fieldset{border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:grid;gap:12px}legend{font-weight:700;padding:0 6px}
+.thumbs{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}.thumbs li{display:grid;gap:4px;font-size:14px}
+.gal h2{font-size:20px}
+.savebar .btn.ghost{margin-left:auto}
