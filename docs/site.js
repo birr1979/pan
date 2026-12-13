@@ -66,7 +66,7 @@ if(a){
 const rows=[...document.querySelectorAll('table.dues tbody tr[data-r]')];
 if(rows.length){
   const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',c=z.split('/')[0];
-  const south=/^America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|La_Paz|Montevideo|Asuncion|Guayaquil|Cayenne|Paramaribo|Guyana|Belem|Fortaleza|Recife|Manaus|Bahia|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Punta_Arenas|Eirunepe)/;
+  const south=/^(Europe\/(Istanbul|Nicosia)|America\/(Mexico_City|Monterrey|Merida|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Tijuana|Cancun|Matamoros|Ojinaga|Bahia_Banderas|Costa_Rica|El_Salvador|Guatemala|Tegucigalpa|Managua|Panama|Bogota)$|America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|La_Paz|Montevideo|Asuncion|Guayaquil|Cayenne|Paramaribo|Guyana|Belem|Fortaleza|Recife|Manaus|Bahia|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Punta_Arenas|Eirunepe))/;
   const r=c==='Africa'||/^Indian\/(Antananarivo|Comoro|Mayotte|Mauritius|Reunion|Mahe)/.test(z)?'af'
     :c==='Asia'||c==='Indian'||south.test(z)?'sa'
     :/^(America|Europe|Australia|Pacific|Atlantic|Arctic)$/.test(c)?'na':'';
