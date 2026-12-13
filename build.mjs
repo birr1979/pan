@@ -47,6 +47,7 @@ ${p.noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href
 <link rel="icon" href="/wp-content/uploads/2024/07/cropped-PAN-Identitiy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="/style.css"><script src="/site.js" defer></script>
 </head>
 <body>
@@ -72,6 +73,10 @@ const write=(url,html)=>{const f=path.join(OUT,url,'index.html');fs.mkdirSync(pa
 fs.rmSync(OUT,{recursive:true,force:true});fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('.DS_Store')});
 for(const f of['style.css','site.js','admin.js'])fs.copyFileSync('src/'+f,`${OUT}/${f}`);
 fs.writeFileSync(OUT+'/.nojekyll','');
+fs.writeFileSync(OUT+'/sw.js',fs.readFileSync('src/sw.js','utf8').replace('__BUILD__',Date.now().toString(36)));
+fs.writeFileSync(OUT+'/manifest.webmanifest',JSON.stringify({name:site.name,short_name:'PAN',description:site.motto,start_url:'./',scope:'./',display:'standalone',background_color:'#ffffff',theme_color:'#0072b5',
+ icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}],
+ shortcuts:[{name:'Donate',url:'donate/'},{name:'Membership dues',url:'checkout/'},{name:'News',url:'news-builder/'}]},null,1));
 
 const pages=new Map();const add=(url,p)=>{if(pages.has(url))throw Error('Duplicate '+url);pages.set(url,p)};
 for(const f of walk('content/pages')){const s=f.slice('content/pages/'.length,-5);add(s==='index'?'/':`/${s}/`,read(f))}

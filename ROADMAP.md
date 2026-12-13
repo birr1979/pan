@@ -13,8 +13,10 @@
 - [ ] Add a DMARC record
 
 ## Next: modernize (once everything is imported)
-- [ ] Make it a PWA: web app manifest, icons, offline service worker, "install" on phones
+- [x] PWA: manifest, icons, offline service worker, installable (2026-12-13)
 - [ ] Member login (free: Supabase or Firebase), linked to Stripe so paid members get members-only pages
 - [ ] Make it dynamic: content and member features that update without a rebuild (e.g. events, news and directory from a data source; member sign-in)
-- [ ] Modern refresh: design pass, image optimization (WebP/AVIF, sizes), video poster images, performance and accessibility audit
+- [x] Modern refresh, first pass: glass header, cards, pill buttons, gradients, scroll fade-in (2026-12-13)
+- [x] Admin dashboard: board, news, photos, settings (2026-12-13)
+- [ ] Modern refresh, next: dark mode, gallery thumbnails/WebP, events calendar, home page statistics (real numbers needed), image optimization (WebP/AVIF, sizes), video poster images, performance and accessibility audit
 - [ ] Motto "From Friendship To National Impact!" carried through the new design

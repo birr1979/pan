@@ -79,3 +79,17 @@ if(rows.length){
   }
 }
 }
+
+// App: works offline and can be installed on phones
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register(document.documentElement.dataset.root+'sw.js').catch(()=>{}));
+
+// Modern touches: header shadow on scroll, sections fade in as they appear
+{
+const h=document.querySelector('header');
+const onScroll=()=>h?.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const items=[...document.querySelectorAll('main .band>*,.news article,.team li,.projects section,.cards section,.shots,.timeline li,.goals li,.mission>div,.person')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  items.forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)}});
+}
+}
