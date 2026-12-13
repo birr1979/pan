@@ -10,7 +10,8 @@ document.addEventListener('click',e=>!e.target.closest('nav')&&shut());
 // Forms are delivered to the PAN inbox by Web3Forms (no server needed). If that service
 // cannot be reached, the form falls back to opening the visitor's own email app.
 {
-const key=document.querySelector('meta[name=pan-forms]')?.content;
+// Several keys (comma separated) send each message to several inboxes, e.g. pan@ and the Gmail backup.
+const keys=(document.querySelector('meta[name=pan-forms]')?.content||'').split(',').map(k=>k.trim()).filter(Boolean),key=keys.length>0;
 $$('form[data-mail]').forEach(f=>{
   const hp=document.createElement('input');hp.type='checkbox';hp.name='botcheck';hp.tabIndex=-1;hp.autocomplete='off';hp.className='hp';hp.setAttribute('aria-hidden','true');f.append(hp);
   const note=f.querySelector('.note');if(key&&note&&/email app/.test(note.textContent))note.textContent='Your message goes straight to the PAN team. We reply by email.';
@@ -25,11 +26,12 @@ $$('form[data-mail]').forEach(f=>{
     const email=f.querySelector('input[type=email]')?.value;
     b.disabled=true;out.className='sent';out.textContent='Sending…';
     try{
-      const body=new FormData();
-      for(const[k,v]of[['access_key',key],['subject',f.dataset.subject],['from_name','PAN website'],...(email?[['replyto',email]]:[]),['page',location.pathname],...fields()])body.append(k,v);
-      const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok||!j.success)throw Error(j.message||'not sent');
+      const send=async k=>{const body=new FormData();
+        for(const[n,v]of[['access_key',k],['subject',f.dataset.subject],['from_name','PAN website'],...(email?[['replyto',email]]:[]),['page',location.pathname],...fields()])body.append(n,v);
+        const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok||!j.success)throw Error(j.message||'not sent')};
+      await Promise.any(keys.map(send)); // sent if at least one inbox got it
       f.reset();out.className='sent ok';out.textContent='Thank you! Your message was sent to the PAN team. We will reply by email.';
     }catch{
       out.className='sent bad';out.innerHTML='Sorry, the message could not be sent right now. <button type="button" class="linkish">Send it with your email app instead</button>';
