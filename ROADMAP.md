@@ -16,6 +16,16 @@
 - [ ] Owner deletes the private .sql and the full-site zip from ~/Downloads (copies are in the private archive)
 - [ ] Owner reviews the new site at https://www.birrprotech.com/pan/ and gives the go for cutover
 
+## Next session (open items from 2026-12-13)
+- [ ] Send the team email (fix: "migrated to a preview site, ready for cutover"; "PAN is now open for collaboration") and collect feedback on https://www.birrprotech.com/pan/
+- [ ] Test "Install the PAN app" on a real Android phone (one tap) and a real iPhone (Add to Home Screen guide)
+- [ ] Test one Contact us message arrives in BOTH pan@ and Gmail
+- [ ] Add other admins in Dashboard > Settings > Admins (each gets a temporary password, sent privately)
+- [ ] Confirm the default theme: Settings currently says Heritage (green); switch back to PAN Blue if that was a test
+- [ ] Note when the GitHub key expires; before then paste a new one in Dashboard > Settings > GitHub key
+- [ ] Fill real figures for the home-page numbers row (Settings), if wanted
+- [ ] Dashboard ideas: edit the history milestones (content/history.json) and rename admins (labels) from the browser
+
 ## Cutover day (only after the owner's go), in this order
 1. [ ] Back up WordPress one last time (files + database) into the private archive
 2. [ ] Zoho > Email Migration: copy old pan@ mail from AwardSpace (IMAP mail.polyalumninetwork.com)
