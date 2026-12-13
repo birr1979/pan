@@ -63,20 +63,20 @@ ${p.home?fill(p.body):`<div class="head">${gear}<h1>${esc(p.title)}</h1>${p.date
 <footer><div class="foot">
 <div><strong>${site.name}</strong><p>${esc(site.motto)}</p><a href="tel:+1${site.phone.replace(/\D/g,'')}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a><br>${esc(site.address)}<br><a href="${site.facebook}">Facebook</a></div>
 ${site.footer.map(([t,l])=>`<div><h2>${esc(t)}</h2><ul>${l.map(x=>`<li>${link(x)}</li>`).join('')}</ul></div>`).join('')}
-</div><p class="copy">© 2022–${new Date().getFullYear()} PAN Alumni Network, Poly Bahir Dar University</p></footer>
+</div><p class="copy">© 2022–${new Date().getFullYear()} PAN Alumni Network, Poly Bahir Dar University · <a href="/admin/">Site admin</a></p></footer>
 </body></html>`;
 
 // Root-absolute links become relative, so the site works at a domain root and under /pan/ on GitHub Pages.
 const rel=(h,url)=>{const up='../'.repeat(url.split('/').filter(Boolean).length)||'./';return h.replace(/((?:href|src|data-root)=")\/(?!\/)/g,'$1'+up)};
 const write=(url,html)=>{const f=path.join(OUT,url,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel(html,url))};
 fs.rmSync(OUT,{recursive:true,force:true});fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('.DS_Store')});
-for(const f of['style.css','site.js'])fs.copyFileSync('src/'+f,`${OUT}/${f}`);
+for(const f of['style.css','site.js','admin.js'])fs.copyFileSync('src/'+f,`${OUT}/${f}`);
 fs.writeFileSync(OUT+'/.nojekyll','');
 
 const pages=new Map();const add=(url,p)=>{if(pages.has(url))throw Error('Duplicate '+url);pages.set(url,p)};
 for(const f of walk('content/pages')){const s=f.slice('content/pages/'.length,-5);add(s==='index'?'/':`/${s}/`,read(f))}
 for(const p of posts)add(p.url,{...p,body:p.body+comments(p)+'<p><a href="/news-builder/">All news</a></p>'});
-for(const t of team)add(`/team/${t.slug}/`,{title:t.name,description:`${t.name}, ${t.roles.join(', ')}, Poly Alumni Network`,wide:true,body:`<div class="person">${face(t)}<div><h2>${esc(t.roles.join(', '))}</h2>${t.study?`<p>${esc(t.study)}</p>`:''}<p><a href="mailto:${site.email}">${site.email}</a>${t.phone?`<br><a href="tel:${t.phone.replace(/[^+\d]/g,'')}">${t.phone}</a>`:''}${t.link?`<br><a href="${t.link}">${t.link.includes('linkedin')?'LinkedIn':'Facebook'}</a>`:''}</p><p><a href="/board-of-governors/">Board of Governors</a></p></div></div>`});
+for(const t of team)add(`/team/${t.slug}/`,{title:t.name,description:`${t.name}, ${t.roles.join(', ')}, Poly Alumni Network`,wide:true,body:`<div class="person" data-slug="${t.slug}">${face(t)}<div><h2>${esc(t.roles.join(', '))}</h2>${t.study?`<p>${esc(t.study)}</p>`:''}<p><a href="mailto:${site.email}">${site.email}</a>${t.phone?`<br><a href="tel:${t.phone.replace(/[^+\d]/g,'')}">${t.phone}</a>`:''}${t.link?`<br><a href="${t.link}">${t.link.includes('linkedin')?'LinkedIn':'Facebook'}</a>`:''}</p><p><a href="/board-of-governors/">Board of Governors</a></p></div></div>`});
 for(const g of galleries)add(`/gallery/${g.slug}/`,{title:g.title,wide:true,body:shots(g)+'<p><a href="/university-gallery/">Full gallery</a></p>'});
 const list=(url,title,l)=>l.length&&add(url,{title,wide:true,noindex:true,body:news(l)});
 const cats={uncategorized:'Uncategorized',arrangement:'Arrangement',blogroll:'Blogroll',championship:'Championship',markup:'Markup','media-2':'Media'};
@@ -93,5 +93,5 @@ fs.writeFileSync(OUT+'/404.html',`<!DOCTYPE html><html lang="en"><head><meta cha
 const pub=[...pages].filter(([,p])=>!p.noindex);
 fs.writeFileSync(OUT+'/search.json',JSON.stringify(pub.map(([u,p])=>({u,t:p.title,x:text(p.body).slice(0,5000)}))));
 fs.writeFileSync(OUT+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(([u])=>`<url><loc>${site.url+u}</loc></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(OUT+'/robots.txt',`User-agent: *\nDisallow: /alumni-materials/\nSitemap: ${site.url}/sitemap.xml\n`);
+fs.writeFileSync(OUT+'/robots.txt',`User-agent: *\nDisallow: /alumni-materials/\nDisallow: /admin/\nSitemap: ${site.url}/sitemap.xml\n`);
 console.log(`${pages.size} pages, ${Object.keys(redirects).length} redirects`);

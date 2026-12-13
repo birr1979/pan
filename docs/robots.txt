@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /alumni-materials/
+Disallow: /admin/
 Sitemap: https://polyalumninetwork.com/sitemap.xml

@@ -1,0 +1,17 @@
+<!--
+{
+  "title": "Site admin",
+  "description": "Sign in to edit board member details.",
+  "noindex": true,
+  "wide": true
+}
+-->
+<form id="admin-login" method="post" action="#" hidden>
+<p>For the website administrator only. Members, please use <a href="/login-2/">Alumni login</a>.</p>
+<label>Email <input name="email" type="email" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn">Sign in</button>
+</form>
+<p id="admin-msg" role="status"></p>
+<div id="admin-panel" hidden></div>
+<script src="/admin.js" defer></script>
