@@ -133,3 +133,8 @@ footer{background:var(--deep);color:#fff;padding-block:56px 32px;font-size:15px}
 body.has-adminbar{padding-bottom:64px}body.has-adminbar .savebar{bottom:52px}
 @media (max-width:640px){.editor>li{grid-template-columns:minmax(0,1fr);padding:16px}.editor .pic{grid-template-columns:96px 1fr;align-items:center}}
 [hidden]{display:none!important}
+/* Motto on the home page */
+.eyebrow{margin:0 0 .6em;font-size:14px!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.motto{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
+.motto span{display:block;color:#bfe3ff}
+.pricing{margin:0 0 2.5em}.pricing stripe-pricing-table{display:block;margin-top:20px;min-height:420px}
