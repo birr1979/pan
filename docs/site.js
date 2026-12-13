@@ -116,7 +116,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 const h=document.querySelector('header');
 const onScroll=()=>h?.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const items=[...document.querySelectorAll('.sec-head,.why-grid>*,.tile,.goals li,.plan,.news article,.team li,.projects section,.cards section,.shots,.timeline li,.person,.event,.cta,.prose>*')];
+  const items=[...document.querySelectorAll('.sec-head,.why-grid>*,.tile,.goals li,.plan,.news article,.team li,.projects section,.cards section,.shots,.timeline li,.history li,.person,.event,.cta,.prose>*')];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
   items.forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)}});
 }
@@ -142,6 +142,8 @@ const now=Date.now(),cards=[...document.querySelectorAll('.event[data-date]')];
 const when=d=>Date.parse(d.length>10?d:d+'T23:59');
 let n=0;cards.forEach(c=>{const t=when(c.dataset.date);if(t<now)c.hidden=true;else n++});
 document.querySelectorAll('.past-events li[data-date]').forEach(li=>{if(when(li.dataset.date)>=now)li.hidden=true});
+{const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;document.querySelectorAll('.history li[data-date]').forEach(li=>{if(li.dataset.date>today)li.hidden=true})}
+document.querySelector('.history li:not([hidden])')?.classList.add('latest');
 document.querySelector('.none-upcoming')?.toggleAttribute('hidden',n>0);
 const home=document.querySelector('[data-upcoming]');if(home&&n)home.hidden=false;
 const tick=()=>cards.forEach(c=>{if(c.hidden)return;const ms=when(c.dataset.date)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;

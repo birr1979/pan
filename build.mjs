@@ -1,7 +1,7 @@
 // Builds the static site from content/ + src/ + static/ into docs/. No dependencies: `node build.mjs`
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
 const J=f=>JSON.parse(fs.readFileSync(f,'utf8')),OUT='docs';
-const site=J('content/site.json'),team=J('content/team.json'),galleries=J('content/galleries.json'),projects=J('content/bitec-projects.json'),redirects=J('content/redirects.json'),events=J('content/events.json').sort((a,b)=>b.date.localeCompare(a.date));
+const site=J('content/site.json'),team=J('content/team.json'),galleries=J('content/galleries.json'),projects=J('content/bitec-projects.json'),redirects=J('content/redirects.json'),history=J('content/history.json'),events=J('content/events.json').sort((a,b)=>b.date.localeCompare(a.date));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const read=f=>{const t=fs.readFileSync(f,'utf8'),m=t.match(/^<!--\n([\s\S]*?)\n-->\n([\s\S]*)$/);if(!m)throw Error('Bad header in '+f);return{...JSON.parse(m[1]),body:m[2]}};
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
@@ -38,6 +38,8 @@ const vars={
  upcoming:()=>events.length?`<section class="band upcoming" data-upcoming hidden><h2>Coming up</h2><div class="events">${[...events].reverse().map(evCard).join('')}</div><p><a href="/program-events/">All events</a></p></section>`:'',
  events:()=>`<h2>Coming up</h2><div class="events" data-upcoming-list>${[...events].reverse().map(evCard).join('')}</div><p class="none-upcoming" hidden>No upcoming event is announced right now. Check back soon, or follow PAN on Facebook.</p>
 <h2>Past events</h2><ul class="rows past-events">${events.map(e=>`<li data-date="${e.date}"><b>${date(e.date)}</b><span>${e.link?`<a href="${e.link}">${esc(e.title)}</a>`:esc(e.title)}${e.place?`<br>${esc(e.place)}`:''}${e.report?` <a href="${e.report}">See how it went</a>`:''}</span></li>`).join('')}</ul>`,
+ history:()=>{const l=[...history,...events.map(e=>({date:e.date,title:e.title,place:e.place,link:e.report||e.link}))].sort((a,b)=>b.date.localeCompare(a.date));
+  return`<ol class="history">${l.map(h=>`<li${h.date.length>4?` data-date="${h.date}"`:''}><time${h.date.length>4?` datetime="${h.date}"`:''}>${h.date.length>4?new Date(h.date+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):h.date}</time><div><b>${h.link?`<a href="${h.link}">${esc(h.title)}</a>`:esc(h.title)}</b>${h.place?`<span>${esc(h.place)}</span>`:''}</div></li>`).join('')}</ol>`},
  news:()=>news(posts),latest:()=>news(posts.slice(0,5),'h3',' feature'),team:()=>people(team),
  forum:()=>`<ul class="rows">${posts.map(p=>`<li><time datetime="${p.date}">${date(p.date)}</time><span><a href="${p.url}">${esc(p.title)}</a><br>${p.comments.length?p.comments.length+(p.comments.length>1?' comments':' comment'):'No comments yet'}</span></li>`).join('')}</ul>`,
  galleries:()=>galleries.map(g=>`<h2><a href="/gallery/${g.slug}/">${esc(g.title)}</a></h2>${shots(g)}`).join('\n'),

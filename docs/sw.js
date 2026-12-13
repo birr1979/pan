@@ -1,5 +1,5 @@
 // PAN service worker: the site works like an app and visited pages open offline.
-const V='pan-95e32fa4e8',scope=self.registration.scope,CORE=['','style.css','site.js','logo.png','offline/'].map(p=>scope+p);
+const V='pan-b462100369',scope=self.registration.scope,CORE=['','style.css','site.js','logo.png','offline/'].map(p=>scope+p);
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const keep=(r,res)=>{if(res.ok&&res.type==='basic'){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res};
