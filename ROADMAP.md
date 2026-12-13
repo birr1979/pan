@@ -12,7 +12,8 @@
 - [ ] (Only if cancelling AwardSpace hosting) Move pan@polyalumninetwork.com off AwardSpace before cancelling hosting (AwardSpace confirmed 2026-12-13: email stops with the hosting plan; DNS stays manageable on a domain-only plan). Suggested: Zoho Mail free plan; copy old mail first
 - [ ] Before cancelling AwardSpace hosting: test pan@ email both ways, confirm DNS and email survive a domain-only plan (or move DNS + email routing to Cloudflare), back up WordPress
 - [x] Website forms (Contact us, Register, BiTec, jobs, directory, tickets) send through Web3Forms; tested 2026-12-13, arrives at polyalumninetwork@gmail.com (the address the Web3Forms key belongs to). To send to pan@ instead, change it in the Web3Forms dashboard; no site change needed
-- [ ] Add a DMARC record (AwardSpace support says added 2026-12-13; confirm it shows in DNS)
+- [x] DMARC record added 2026-12-13 (_dmarc TXT: p=none, reports to polyalumninetwork@gmail.com). Later: move to p=quarantine once reports look clean
+- [x] Zoho Mail: domain verification TXT added 2026-12-13. Do NOT change MX / DNS Mapping or run Email Migration until the go-live
 - [ ] Stripe: recover the owner's Stripe login (needed for payouts, refunds, webhooks)
 - [ ] Stripe: after WordPress is shut down, delete the WordPress webhook and roll the live secret key (the old key is in the WordPress database backup)
 - [ ] Stripe: decide whether the old WordPress-era products/prices should be archived (existing 5 subscriptions keep running on them)
