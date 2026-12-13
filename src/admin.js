@@ -20,6 +20,14 @@ async function unlock(email,password,c){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(c.salt),iterations:c.iterations},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(c.iv)},key,bytes(c.data))));
 }
+async function lock(email,password,payload){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iterations=600000;
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(email.trim().toLowerCase()+'\n'+password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload))));
+  return JSON.stringify({iterations,salt:b64(salt),iv:b64(iv),data:b64(data)})+'\n';
+}
+const strong=(a,b)=>{if(a!==b)throw Error('The two new passwords do not match.');if(a.length<14)throw Error('Use at least 14 characters. A short sentence you will remember works well.')};
 const session=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}};
 
 // GitHub
@@ -58,7 +66,7 @@ let busy=false,dirty=false;
 const status=(t,bad)=>{const e=$('#dash-state');if(e){e.textContent=t;e.className=bad?'bad':''}};
 const mark=()=>{dirty=true;status('You have unsaved changes.')};
 async function save(fn){if(busy)return;busy=true;$$('[data-save]').forEach(b=>b.disabled=true);status('Saving…');
-  try{await fn();dirty=false;status('Saved. The public website updates in about two minutes.')}catch(x){status(x.message,true)}
+  try{const m=await fn();dirty=false;status(m||'Saved. The public website updates in about two minutes.')}catch(x){status(x.message,true)}
   finally{busy=false;$$('[data-save]').forEach(b=>b.disabled=false)}}
 function shell(){
   const s=session();
@@ -235,7 +243,15 @@ ${site.dues.map((d,i)=>`<fieldset><legend>${esc(d.region)}</legend>
 <label>Monthly Stripe link <input name="ml-${i}" type="url" value="${esc(site.payLinks[d.mplan]||'')}"></label>
 <label>Annual ($) <input name="year-${i}" type="number" min="0" value="${d.year}"></label>
 <label>Annual Stripe link <input name="yl-${i}" type="url" value="${esc(site.payLinks[d.yplan]||'')}"></label></fieldset>`).join('')}
-<div class="savebar"><button class="btn" data-save>Save settings</button></div></form>`;
+<div class="savebar"><button class="btn" data-save>Save settings</button></div></form>
+<form id="pw" class="wide-form"><h2>Change your admin password</h2>
+<label>New password <span class="note">at least 14 characters</span><input name="p1" type="password" autocomplete="new-password" required></label>
+<label>New password again <input name="p2" type="password" autocomplete="new-password" required></label>
+<div class="savebar"><button class="btn" data-save>Change password</button></div></form>`;
+  $('#pw').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);save(async()=>{strong(d.get('p1'),d.get('p2'));const s=session();
+    let sha;try{sha=(await gh(`contents/static/admin.json?${ref()}`)).sha}catch{}
+    await put('static/admin.json',enc(await lock(s.email,d.get('p1'),{token:s.token,repo:s.repo,branch:s.branch,api:s.api})),'Change admin password',sha);
+    e.target.reset();return 'Password changed. Use the new one next time you sign in (it takes effect in 5 to 10 minutes).'})};
   const f=$('#set');f.oninput=mark;
   f.onsubmit=e=>{e.preventDefault();save(async()=>{const d=new FormData(f);
     for(const k of['motto','phone','email','address','facebook','donate','manageSubscription','zelle'])site[k]=d.get(k).trim();
@@ -252,6 +268,26 @@ form.addEventListener('submit',async e=>{
     let c;try{c=await(await fetch(root+'admin.json',{cache:'no-store'})).json()}catch{throw Error('Admin sign-in is not set up yet.')}
     let x;try{x=await unlock(d.get('email'),d.get('password'),c)}catch{throw Error('Wrong email or password.')}
     sessionStorage.setItem(KEY,JSON.stringify({...x,email:d.get('email').trim()}));form.reset();shell();await route();
+  }catch(x){say(x.message,true)}finally{b.disabled=false}
+});
+const forgot=$('#admin-forgot'),fl=$('#forgot-link');
+fl?.addEventListener('click',e=>{e.preventDefault();forgot.hidden=false;form.hidden=true;say('');forgot.querySelector('input').focus()});
+$('#forgot-back')?.addEventListener('click',()=>{forgot.hidden=true;form.hidden=false;say('')});
+forgot?.addEventListener('submit',async e=>{
+  e.preventDefault();const d=new FormData(forgot),b=$('button[type=submit]',forgot),repo=forgot.dataset.repo,branch=forgot.dataset.branch,token=d.get('token').trim();
+  b.disabled=true;say('Checking your GitHub key…');
+  try{
+    strong(d.get('p1'),d.get('p2'));
+    const base=forgot.dataset.api||'https://api.github.com',api=(p,o={})=>fetch(`${base}/repos/${repo}/${p}`,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})}});
+    const r=await api('');const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error('GitHub did not accept that key. Make sure you copied all of it and that it is for the '+repo+' repository.');
+    if(!j.permissions?.push)throw Error('That key can read the website but cannot change it. Give it Contents: Read and write.');
+    const cur=await api(`contents/static/admin.json?ref=${encodeURIComponent(branch)}`);const sha=cur.ok?(await cur.json()).sha:undefined;
+    say('Saving your new password…');
+    const w=await api('contents/static/admin.json',{method:'PUT',body:JSON.stringify({message:'Reset admin password',branch,content:enc(await lock(d.get('email'),d.get('p1'),{token,repo,branch,api:base})),...(sha?{sha}:{})})});
+    if(!w.ok)throw Error(`GitHub could not save the new password (error ${w.status}). Please try again.`);
+    forgot.reset();forgot.hidden=true;form.hidden=false;
+    say('Done. Your new password works in about 5 to 10 minutes, once the website has updated. Then sign in here.');
   }catch(x){say(x.message,true)}finally{b.disabled=false}
 });
 if(session()){shell();route()}else{form.hidden=false;members.hidden=false}

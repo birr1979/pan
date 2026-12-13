@@ -61,6 +61,7 @@ ${p.noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
 <script>(function(){var t;try{t=localStorage.getItem("pan-theme")}catch(e){}t=t||"${site.theme||"blue"}";document.documentElement.dataset.mode=t;document.documentElement.dataset.theme=t=="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"night":"blue"):t})()</script>
+${site.formKey?`<meta name="pan-forms" content="${esc(site.formKey)}">`:''}
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="/style.css"><script src="/site.js" defer></script>
 </head>

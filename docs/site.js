@@ -7,12 +7,37 @@ $$('nav .more').forEach(b=>b.addEventListener('click',()=>{const li=b.closest('l
 document.addEventListener('keydown',e=>e.key==='Escape'&&shut());
 document.addEventListener('click',e=>!e.target.closest('nav')&&shut());
 
-// Forms have no server: they compose an email in the visitor's own mail app.
-$$('form[data-mail]').forEach(f=>f.addEventListener('submit',e=>{
-  e.preventDefault();
-  const body=[...new FormData(f)].filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n');
-  location.href=`mailto:${f.dataset.mail}?subject=${encodeURIComponent(f.dataset.subject)}&body=${encodeURIComponent(body)}`;
-}));
+// Forms are delivered to the PAN inbox by Web3Forms (no server needed). If that service
+// cannot be reached, the form falls back to opening the visitor's own email app.
+{
+const key=document.querySelector('meta[name=pan-forms]')?.content;
+$$('form[data-mail]').forEach(f=>{
+  const hp=document.createElement('input');hp.type='checkbox';hp.name='botcheck';hp.tabIndex=-1;hp.autocomplete='off';hp.className='hp';hp.setAttribute('aria-hidden','true');f.append(hp);
+  const note=f.querySelector('.note');if(key&&note&&/email app/.test(note.textContent))note.textContent='Your message goes straight to the PAN team. We reply by email.';
+  if(key){const b=f.querySelector('button:not([type=button])');if(b&&/email/i.test(b.textContent))b.textContent='Send'}
+  const fields=()=>[...new FormData(f)].filter(([k,v])=>v&&k!=='botcheck');
+  const mailto=()=>{const body=fields().map(([k,v])=>`${k}: ${v}`).join('\n');
+    location.href=`mailto:${f.dataset.mail}?subject=${encodeURIComponent(f.dataset.subject)}&body=${encodeURIComponent(body)}`};
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();if(!key)return mailto();
+    if(hp.checked)return; // filled in by a spam robot
+    const b=f.querySelector('button:not([type=button])'),out=f.querySelector('.sent')||f.appendChild(Object.assign(document.createElement('p'),{className:'sent',role:'status'}));
+    const email=f.querySelector('input[type=email]')?.value;
+    b.disabled=true;out.className='sent';out.textContent='Sending…';
+    try{
+      const body=new FormData();
+      for(const[k,v]of[['access_key',key],['subject',f.dataset.subject],['from_name','PAN website'],...(email?[['replyto',email]]:[]),['page',location.pathname],...fields()])body.append(k,v);
+      const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.success)throw Error(j.message||'not sent');
+      f.reset();out.className='sent ok';out.textContent='Thank you! Your message was sent to the PAN team. We will reply by email.';
+    }catch{
+      out.className='sent bad';out.innerHTML='Sorry, the message could not be sent right now. <button type="button" class="linkish">Send it with your email app instead</button>';
+      out.querySelector('button').onclick=mailto;
+    }finally{b.disabled=false}
+  });
+});
+}
 const project=$('#project');
 if(project)project.value=new URLSearchParams(location.search).get('project')||'';
 

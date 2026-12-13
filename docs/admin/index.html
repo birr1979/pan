@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
 <script>(function(){var t;try{t=localStorage.getItem("pan-theme")}catch(e){}t=t||"blue";document.documentElement.dataset.mode=t;document.documentElement.dataset.theme=t=="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"night":"blue"):t})()</script>
+<meta name="pan-forms" content="358ffb1b-abd3-4723-907e-2a903ccf414e">
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../style.css"><script src="../site.js" defer></script>
 </head>
@@ -26,6 +27,16 @@
 <label>Email <input name="email" type="email" autocomplete="username" required></label>
 <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
 <button class="btn">Sign in</button>
+<p><a href="#" id="forgot-link">Forgot your password?</a></p>
+</form>
+<form id="admin-forgot" method="post" action="#" data-repo="birr1979/pan" data-branch="develop" hidden>
+<h2>Reset your admin password</h2>
+<p>Prove it is you with a GitHub key: on GitHub, signed in as the website's owner, open Settings, Developer settings, Fine-grained tokens, and generate a new token for the <b>pan</b> repository with <b>Contents</b> and <b>Workflows</b> set to Read and write. Paste it below. Forgot your GitHub password too? GitHub can email you a reset link.</p>
+<label>Your admin email <input name="email" type="email" autocomplete="username" required></label>
+<label>GitHub key <input name="token" autocomplete="off" spellcheck="false" required></label>
+<label>New password <span class="note">at least 14 characters</span><input name="p1" type="password" autocomplete="new-password" required></label>
+<label>New password again <input name="p2" type="password" autocomplete="new-password" required></label>
+<p class="actions"><button class="btn" type="submit">Reset password</button> <button class="btn ghost" type="button" id="forgot-back">Back to sign in</button></p>
 </form>
 <p id="admin-msg" role="status"></p>
 <aside id="members-note" class="members-note" hidden>
