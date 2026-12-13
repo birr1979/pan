@@ -1,22 +1,33 @@
 # PAN website roadmap
 
 ## Now: finish moving off WordPress
-- [x] Stripe payment links for membership dues (done 2026-12-13, created with the WordPress key; roll that key in Stripe after WordPress is shut down): Claude creates them once the owner saves a Stripe restricted key (write: Products, Prices, Payment Links only) as a new line in creds.rtf; then add them to `payLinks` in `content/site.json`, test, push, and delete the key in Stripe
+- [x] Stripe payment links for membership dues (done 2026-12-13, created with the WordPress key)
   - North America, Australia, Europe: $10/month, $110/year, $20 sign-up fee (old WordPress plans 6, 4)
   - South America, Asia: $5/month, $50/year, $15 sign-up fee (plans 7, 8)
   - Africa: $2/month, $22/year, $5 sign-up fee (plans 9, 10)
-- [ ] Export the member list from WordPress (keep it private, not in this repo)
+- [x] Member list exported from the WordPress database (private archive folder, never in this repo)
 - [ ] Download the members-only materials from WordPress
-- [ ] Point polyalumninetwork.com at GitHub Pages (DNS at AwardSpace; keep the MX/SPF email records) and set the custom domain in Settings > Pages
-- [ ] Remove the WordPress webhook in Stripe after WordPress is shut down
-- [ ] (Only if cancelling AwardSpace hosting) Move pan@polyalumninetwork.com off AwardSpace before cancelling hosting (AwardSpace confirmed 2026-12-13: email stops with the hosting plan; DNS stays manageable on a domain-only plan). Suggested: Zoho Mail free plan; copy old mail first
-- [ ] Before cancelling AwardSpace hosting: test pan@ email both ways, confirm DNS and email survive a domain-only plan (or move DNS + email routing to Cloudflare), back up WordPress
-- [x] Website forms (Contact us, Register, BiTec, jobs, directory, tickets) send through Web3Forms; tested 2026-12-13, arrives at polyalumninetwork@gmail.com (the address the Web3Forms key belongs to). To send to pan@ instead, change it in the Web3Forms dashboard; no site change needed
-- [x] DMARC record added 2026-12-13 (_dmarc TXT: p=none, reports to polyalumninetwork@gmail.com). Later: move to p=quarantine once reports look clean
-- [x] Zoho Mail: domain verification TXT added 2026-12-13. Do NOT change MX / DNS Mapping or run Email Migration until the go-live
+- [x] Website forms (Contact us, Register, BiTec, jobs, directory, tickets) send through Web3Forms to BOTH pan@polyalumninetwork.com and polyalumninetwork@gmail.com (two keys in `formKey`, 2026-12-13)
+- [ ] Test one Contact us message arrives in both pan@ and Gmail
+- [x] DMARC record added 2026-12-13 (_dmarc TXT: p=none, reports to polyalumninetwork@gmail.com)
+- [x] Zoho Mail free plan set up 2026-12-13: domain verified, account "Poly Alumni Network" with pan@polyalumninetwork.com (login also via polyalumninetwork@gmail.com). Mail still arrives at AwardSpace until cutover
+- [ ] Zoho: turn on two-step sign-in and add a recovery phone
 - [ ] Stripe: recover the owner's Stripe login (needed for payouts, refunds, webhooks)
-- [ ] Stripe: after WordPress is shut down, delete the WordPress webhook and roll the live secret key (the old key is in the WordPress database backup)
-- [ ] Stripe: decide whether the old WordPress-era products/prices should be archived (existing 5 subscriptions keep running on them)
+- [ ] Owner deletes the private .sql and the full-site zip from ~/Downloads (copies are in the private archive)
+- [ ] Owner reviews the new site at https://www.birrprotech.com/pan/ and gives the go for cutover
+
+## Cutover day (only after the owner's go), in this order
+1. [ ] Back up WordPress one last time (files + database) into the private archive
+2. [ ] Zoho > Email Migration: copy old pan@ mail from AwardSpace (IMAP mail.polyalumninetwork.com)
+3. [ ] AwardSpace DNS: replace the MX records with Zoho's (mx.zoho.com 10, mx2.zoho.com 20, mx3.zoho.com 50, or what Zoho's DNS Mapping page shows)
+4. [ ] AwardSpace DNS: change SPF to `v=spf1 include:zohomail.com ~all` (as shown by Zoho) and add Zoho's DKIM TXT record
+5. [ ] Test pan@ both ways in Zoho; run Email Migration again to catch mail that arrived during the switch
+6. [ ] AwardSpace DNS: point polyalumninetwork.com at GitHub Pages (A records 185.199.108.153, .109, .110, .111; www CNAME birr1979.github.io). Keep MX, SPF, DMARC, DKIM and Zoho TXT records
+7. [ ] Repo: add `CNAME` file and set the custom domain in Settings > Pages; turn on Enforce HTTPS once the certificate is issued
+8. [ ] Check the live site, forms, dues links, admin sign-in and old URLs (redirects) on polyalumninetwork.com
+9. [ ] Stripe: delete the WordPress webhook, roll the live secret key (old key is in the WordPress database backup), decide on archiving old WordPress-era products (existing subscriptions keep running)
+10. [ ] Shut down WordPress; drop AwardSpace hosting to a domain-only plan (AwardSpace confirmed DNS stays manageable)
+11. [ ] A few weeks later: read DMARC reports; if clean, change DMARC to p=quarantine
 
 ## Next: modernize (once everything is imported)
 - [x] PWA: manifest, icons, offline service worker, installable (2026-12-13)
