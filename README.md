@@ -47,6 +47,11 @@ Saving writes `content/team.json` (and photos under `static/media/team/`) to Git
 One-time setup: make a GitHub fine-grained token for this repository only, with Contents: Read and write,
 save it in a file named `.admin-token` (ignored by git), and run `node admin-setup.mjs`. It asks for the admin
 email, reads the password from `creds.rtf` (or asks), and writes `static/admin.json`, which holds only the
-token encrypted with that email and password. Run `node build.mjs`, commit, push. Run the setup again to
-change the password or replace an expired token. Use a long password: `admin.json` is public, so a short
-one can be guessed offline.
+token encrypted with that email and password. Run `node build.mjs`, commit, push. Running the setup again starts over with a single admin. Use long passwords: `admin.json` is public, so a short one can be guessed offline.
+
+Several admins: at the first sign-in the dashboard upgrades `admin.json` so each admin has their own email and
+password. Each entry holds a shared site key, and that key unlocks the GitHub token (the "vault"). In the dashboard,
+Settings > Admins adds or removes admins (names are public in `admin.json`; emails and passwords are not), each admin
+changes only their own password, and Settings > GitHub key replaces an expiring token for everyone at once.
+"Forgot your password?" on the sign-in page needs a fresh GitHub token and keeps only the admin who resets;
+add the others again afterwards.

@@ -17,7 +17,7 @@ return`<svg class="gear" viewBox="0 0 200 200" aria-hidden="true"><path fill-rul
 
 const portal=site.memberPortal,plan=n=>site.payLinks?.[n]||`${portal}/checkout/?plan=${n}`;
 const card=(p,h='h2')=>`<article>${p.image?`<a href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${thumb(p.image)}" alt="" loading="lazy"></a>`:`<div class="noimg">${gear}</div>`}<${h}><a href="${p.url}">${esc(p.title)}</a></${h}><time datetime="${p.date}">${date(p.date)}</time><p>${esc(p.excerpt)}</p></article>`;
-const news=(l,h)=>`<div class="news">${l.map(p=>card(p,h)).join('\n')}</div>`;
+const news=(l,h,c='')=>`<div class="news${c}">${l.map(p=>card(p,h)).join('\n')}</div>`;
 const initials=n=>n.replace(/[,(].*/,'').split(' ').slice(0,2).map(w=>w[0]).join('');
 const face=(t,e='')=>t.image?`<img class="face" src="${t.image}" alt="${esc(t.name)}" ${e}>`:`<div class="face" aria-hidden="true">${initials(t.name)}</div>`;
 const people=l=>`<ul class="team">${l.map(t=>`<li>${face(t,'loading="lazy"')}<h2><a href="/team/${t.slug}/">${esc(t.name)}</a></h2><p><strong>${esc(t.roles.join(', '))}</strong></p><p>${esc(t.study)}</p></li>`).join('\n')}</ul>`;
@@ -38,16 +38,19 @@ const vars={
  upcoming:()=>events.length?`<section class="band upcoming" data-upcoming hidden><h2>Coming up</h2><div class="events">${[...events].reverse().map(evCard).join('')}</div><p><a href="/program-events/">All events</a></p></section>`:'',
  events:()=>`<h2>Coming up</h2><div class="events" data-upcoming-list>${[...events].reverse().map(evCard).join('')}</div><p class="none-upcoming" hidden>No upcoming event is announced right now. Check back soon, or follow PAN on Facebook.</p>
 <h2>Past events</h2><ul class="rows past-events">${events.map(e=>`<li data-date="${e.date}"><b>${date(e.date)}</b><span>${e.link?`<a href="${e.link}">${esc(e.title)}</a>`:esc(e.title)}${e.place?`<br>${esc(e.place)}`:''}${e.report?` <a href="${e.report}">See how it went</a>`:''}</span></li>`).join('')}</ul>`,
- news:()=>news(posts),latest:()=>news(posts.slice(0,6),'h3'),team:()=>people(team),
+ news:()=>news(posts),latest:()=>news(posts.slice(0,5),'h3',' feature'),team:()=>people(team),
  forum:()=>`<ul class="rows">${posts.map(p=>`<li><time datetime="${p.date}">${date(p.date)}</time><span><a href="${p.url}">${esc(p.title)}</a><br>${p.comments.length?p.comments.length+(p.comments.length>1?' comments':' comment'):'No comments yet'}</span></li>`).join('')}</ul>`,
  galleries:()=>galleries.map(g=>`<h2><a href="/gallery/${g.slug}/">${esc(g.title)}</a></h2>${shots(g)}`).join('\n'),
  projects:()=>`<div class="projects">${projects.map(p=>`<section>${p.image?`<img src="${p.image}" alt="" loading="lazy">`:''}<h2>${esc(p.title)}</h2><p>${esc(p.text)}</p><p><a href="/bitec-contact/?project=${encodeURIComponent(p.title)}">Contact us for business partnership</a></p></section>`).join('\n')}</div>`,
- dues:()=>`<div class="scroll"><table class="dues"><thead><tr><th>Where you live</th><th>One-time registration</th><th>Monthly</th><th>Annual</th></tr></thead><tbody>${site.dues.map((d,i)=>`<tr data-r="${['na','sa','af'][i]}"><th scope="row">${esc(d.region)}</th><td data-l="One-time registration">$${d.fee}</td><td data-l="Monthly">$${d.month} <a href="${plan(d.mplan)}">Pay monthly</a></td><td data-l="Annual">$${d.year} <a href="${plan(d.yplan)}">Pay yearly</a></td></tr>`).join('')}</tbody></table></div>`,
+ dues:()=>`<div class="dues">${site.dues.map((d,i)=>`<article class="plan" data-r="${['na','sa','af'][i]}"><h4>${esc(d.region)}</h4><p class="price"><b>$${d.month}</b><span>a month</span></p><p class="note">or $${d.year} a year · $${d.fee} one-time registration</p><p class="plan-btns"><a class="btn" href="${plan(d.mplan)}">Pay monthly</a><a class="btn ghost" href="${plan(d.yplan)}">Pay yearly</a></p></article>`).join('')}</div>`,
+ marquee:()=>{const l=galleries.flatMap(g=>g.images).slice(0,16),row=h=>`<div class="track"${h?' aria-hidden="true"':''}>${l.map(u=>`<img src="${thumb(u)}" alt="${h?'':'PAN gathering'}" loading="lazy">`).join('')}</div>`;return`<a class="marquee" href="/university-gallery/" aria-label="See the PAN photo gallery">${row()}${row(1)}</a>`},
  plan:i=>{const d=site.dues[i];return`<p>${esc(d.region)}: $${d.fee} one-time registration, then $${d.month} a month or $${d.year} a year.</p><p class="actions"><a class="btn" href="${plan(d.mplan)}">Monthly subscription</a> <a class="btn" href="${plan(d.yplan)}">Annual subscription</a></p>`}};
 const fill=h=>h.replace(/\{\{(\w+)(?::(\w+))?\}\}/g,(m,k,a)=>{if(!(k in vars))throw Error('Unknown placeholder '+m);return typeof vars[k]==='function'?vars[k](a):vars[k]});
 
 const search='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
 const lines='<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+const section=u=>{for(const[t,v,l]of site.nav){if(v===u&&u!=='/')return t;if(l.some(x=>x[1]===u))return t}return posts.some(p=>p.url===u)?'News':u.startsWith('/team/')?'Board of Governors':u.startsWith('/gallery/')?'Gallery':''};
+const noCta=new Set(['/admin/','/register-2/','/donate/','/checkout/','/offline/','/search/','/login-2/','/password-reset-2/']);
 const link=([t,u],here)=>`<a href="${u}"${u===here?' aria-current="page"':''}>${esc(t)}</a>`;
 const layout=(p,url)=>`<!DOCTYPE html>
 <html lang="en" data-root="/">
@@ -59,27 +62,29 @@ ${p.noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:site_name" content="${site.name}"><meta property="og:image" content="${site.url}/wp-content/uploads/2022/09/PAN-AA-1.jpeg">
 <link rel="icon" href="/wp-content/uploads/2024/07/cropped-PAN-Identitiy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
 <script>(function(){var t;try{t=localStorage.getItem("pan-theme")}catch(e){}t=t||"${site.theme||"blue"}";document.documentElement.dataset.mode=t;document.documentElement.dataset.theme=t=="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"night":"blue"):t})()</script>
 ${site.formKey?`<meta name="pan-forms" content="${esc([].concat(site.formKey).join(','))}">`:''}
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0072b5"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PAN"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="/style.css"><script src="/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
 <a class="logo" href="/" aria-label="Poly Alumni Network home"><span class="logo-mark"></span></a>
-<nav aria-label="Main"><ul>${site.nav.map(([t,u,s])=>`<li><div class="top">${link([t,u],url)}<button class="more" aria-expanded="false" aria-label="More in ${esc(t)}"></button></div><ul>${s.map(x=>`<li>${link(x,url)}</li>`).join('')}</ul></li>`).join('')}</ul></nav>
-<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><div class="theme-pick"><button class="icon theme-btn" aria-expanded="false" aria-haspopup="true" aria-label="Colour theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg></button><div class="themes" role="menu" hidden>${themes.map(([k,t,a,b])=>`<button role="menuitemradio" data-theme="${k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div></div><a class="btn ghost login" href="/admin/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu">${lines}</button></div>
+<nav aria-label="Main"><ul>${site.nav.map(([t,u,s],n)=>`<li style="--n:${n}"${u===url||s.some(x=>x[1]===url)?' class="here"':''}><div class="top">${link([t,u],url)}<button class="more" aria-expanded="false" aria-label="More in ${esc(t)}"></button></div><ul class="panel">${s.map(([a,b,d],i)=>`<li style="--i:${i}"><a href="${b}"${b===url?' aria-current="page"':''}><b>${esc(a)}</b>${d?`<span>${esc(d)}</span>`:''}</a></li>`).join('')}</ul></li>`).join('')}</ul></nav>
+<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><div class="theme-pick"><button class="icon theme-btn" aria-expanded="false" aria-haspopup="true" aria-label="Colour theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg></button><div class="themes" role="menu" hidden>${themes.map(([k,t,a,b])=>`<button role="menuitemradio" data-theme="${k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div></div><button class="icon install-btn" type="button" data-install hidden aria-label="Install the PAN app" title="Install the PAN app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg></button><a class="btn ghost login" href="/admin/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
 </div></header>
 <main id="main">
-${p.home?fill(p.body):`<div class="head">${gear}<h1>${esc(p.title)}</h1>${p.date?`<p><time style="color:inherit" datetime="${p.date}">${date(p.date)}</time>${p.author?' by '+esc(p.author):''}</p>`:''}</div>
+${p.home?fill(p.body):`<div class="head">${gear}<div class="head-in"><p class="crumb"><a href="/">Home</a>${section(url)&&section(url)!==p.title?`<span aria-hidden="true">/</span>${esc(section(url))}`:''}</p><h1>${esc(p.title)}</h1>${p.date?`<p class="byline"><time datetime="${p.date}">${date(p.date)}</time>${p.author?' · '+esc(p.author):''}</p>`:''}</div></div>
 <div class="band body">${p.wide?fill(p.body):`<div class="prose">${fill(p.body)}</div>`}</div>`}
+${p.noindex||noCta.has(url)?'':`<section class="cta"><div><p class="eyebrow">Join the network</p><h2>From friendship to <em>national impact</em>, together.</h2><p>Membership starts at $2 a month, depending on where you live.</p></div><p class="actions"><a class="btn light" href="/register-2/">Become a member</a> <a class="btn outline-light" href="/donate/">Donate</a></p></section>`}
 </main>
 <footer><div class="foot">
-<div><strong>${site.name}</strong><p>${esc(site.motto)}</p><a href="tel:+1${site.phone.replace(/\D/g,'')}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a><br>${esc(site.address)}<br><a href="${site.facebook}">Facebook</a></div>
+<div class="foot-brand"><span class="logo-mark" aria-hidden="true"></span><p class="foot-motto">From Friendship <em>To National Impact!</em></p><p><a href="tel:+1${site.phone.replace(/\D/g,'')}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a><br>${esc(site.address)}</p></div>
 ${site.footer.map(([t,l])=>`<div><h2>${esc(t)}</h2><ul>${l.map(x=>`<li>${link(x)}</li>`).join('')}</ul></div>`).join('')}
-</div><p class="copy">© 2022–${new Date().getFullYear()} PAN Alumni Network, Poly Bahir Dar University</p></footer>
+</div><p class="copy"><span>© 2022–${new Date().getFullYear()} ${site.name} · Poly, Bahir Dar University</span><span><a href="/app/">Get the app</a> · <a href="${site.facebook}">Facebook</a> · <a href="${site.manageSubscription}">Manage subscription</a> · <a href="/admin/">Login</a></span></p></footer>
 </body></html>`;
 
 // Root-absolute links become relative, so the site works at a domain root and under /pan/ on GitHub Pages.
@@ -89,9 +94,10 @@ fs.rmSync(OUT,{recursive:true,force:true});fs.cpSync('static',OUT,{recursive:tru
 for(const f of['style.css','site.js','admin.js'])fs.copyFileSync('src/'+f,`${OUT}/${f}`);
 fs.writeFileSync(OUT+'/.nojekyll','');
 
-fs.writeFileSync(OUT+'/manifest.webmanifest',JSON.stringify({name:site.name,short_name:'PAN',description:site.motto,start_url:'./',scope:'./',display:'standalone',background_color:'#ffffff',theme_color:'#0072b5',
- icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}],
- shortcuts:[{name:'Donate',url:'donate/'},{name:'Membership dues',url:'checkout/'},{name:'News',url:'news-builder/'}]},null,1));
+fs.writeFileSync(OUT+'/manifest.webmanifest',JSON.stringify({id:'./',name:site.name,short_name:'PAN',description:site.motto,lang:'en',dir:'ltr',start_url:'./',scope:'./',display:'standalone',display_override:['standalone','minimal-ui'],orientation:'any',background_color:'#f7f5f0',theme_color:'#0072b5',categories:['social','education'],
+ icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}],
+ screenshots:[{src:'icons/screen-mobile.jpg',sizes:'390x844',type:'image/jpeg',form_factor:'narrow',label:'PAN home screen'},{src:'icons/screen-wide.jpg',sizes:'1440x900',type:'image/jpeg',form_factor:'wide',label:'PAN website'}],
+ shortcuts:[{name:'Donate',url:'donate/',icons:[{src:'icons/icon-192.png',sizes:'192x192'}]},{name:'Membership dues',url:'checkout/',icons:[{src:'icons/icon-192.png',sizes:'192x192'}]},{name:'Events',url:'program-events/',icons:[{src:'icons/icon-192.png',sizes:'192x192'}]},{name:'News',url:'news-builder/',icons:[{src:'icons/icon-192.png',sizes:'192x192'}]}]},null,1));
 
 const pages=new Map();const add=(url,p)=>{if(pages.has(url))throw Error('Duplicate '+url);pages.set(url,p)};
 for(const f of walk('content/pages')){const s=f.slice('content/pages/'.length,-5);add(s==='index'?'/':`/${s}/`,read(f))}

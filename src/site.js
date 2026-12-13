@@ -84,13 +84,14 @@ if(a){
   bar.className='adminbar';bar.innerHTML=`<span>Site admin</span><a href="${root}admin/">Dashboard</a>${person?`<a href="${root}admin/#board/${person.dataset.slug}">Edit this member</a>`:''}<button type="button">Sign out</button>`;
   bar.querySelector('button').onclick=()=>{sessionStorage.removeItem('pan-admin');location.reload()};
   document.body.append(bar);document.body.classList.add('has-adminbar');
+  const l=document.querySelector('.tools .login');if(l){l.textContent='Dashboard';l.classList.add('signed-in')}
 }
 }
 
 // Membership dues: show the visitor's region first, guessed from the device time zone
 // (nothing is sent anywhere). Every region stays listed.
 {
-const rows=[...document.querySelectorAll('table.dues tbody tr[data-r]')];
+const rows=[...document.querySelectorAll('.dues [data-r]')];
 if(rows.length){
   const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',c=z.split('/')[0];
   const south=/^(Europe\/(Istanbul|Nicosia)|America\/(Mexico_City|Monterrey|Merida|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Tijuana|Cancun|Matamoros|Ojinaga|Bahia_Banderas|Costa_Rica|El_Salvador|Guatemala|Tegucigalpa|Managua|Panama|Bogota)$|America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|La_Paz|Montevideo|Asuncion|Guayaquil|Cayenne|Paramaribo|Guyana|Belem|Fortaleza|Recife|Manaus|Bahia|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Punta_Arenas|Eirunepe))/;
@@ -101,8 +102,8 @@ if(rows.length){
   if(row){
     row.classList.add('mine');row.parentNode.prepend(row);
     const n=document.createElement('p');n.className='note';
-    n.textContent=`Your region is shown first and highlighted, based on your device's time zone. Live somewhere else? Choose your region below.`;
-    row.closest('.scroll,table').before(n);
+    n.textContent=`Your region is shown first, based on your device's time zone. Live somewhere else? Pick the card for your region.`;
+    row.closest('.dues').before(n);
   }
 }
 }
@@ -115,7 +116,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 const h=document.querySelector('header');
 const onScroll=()=>h?.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const items=[...document.querySelectorAll('main .band>*,.news article,.team li,.projects section,.cards section,.shots,.timeline li,.goals li,.mission>div,.person')];
+  const items=[...document.querySelectorAll('.sec-head,.why-grid>*,.tile,.goals li,.plan,.news article,.team li,.projects section,.cards section,.shots,.timeline li,.person,.event,.cta,.prose>*')];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
   items.forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');el.style.transitionDelay=(i%4)*60+'ms';io.observe(el)}});
 }
@@ -146,4 +147,40 @@ const home=document.querySelector('[data-upcoming]');if(home&&n)home.hidden=fals
 const tick=()=>cards.forEach(c=>{if(c.hidden)return;const ms=when(c.dataset.date)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;
   c.querySelector('.countdown').textContent=ms<=0?'Happening now':d>0?`In ${d} day${d>1?'s':''}${d<7?`, ${h} hour${h!==1?'s':''}`:''}`:`In ${Math.max(1,Math.floor(ms/36e5))} hour${Math.floor(ms/36e5)>1?'s':''}`});
 if(n){tick();setInterval(tick,60000)}
+}
+
+// Install the PAN app. Android and computers (Chrome, Edge): one tap opens the browser's install window.
+// iPhone and iPad: Safari has no install button for websites, so a short guide shows how to Add to Home Screen.
+{
+const root=document.documentElement.dataset.root;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const phone=matchMedia('(pointer: coarse)').matches;
+let prompt=null;
+const later=()=>{try{return Date.now()<+localStorage.getItem('pan-install-later')}catch{return false}};
+const all=s=>document.querySelectorAll(s);
+const guide=()=>{let d=document.querySelector('.ios-guide');
+  if(!d){d=document.createElement('dialog');d.className='ios-guide';d.setAttribute('aria-labelledby','ios-guide-h');
+    d.innerHTML=`<img src="${root}icons/apple-touch-icon.png" alt="" width="72" height="72"><h2 id="ios-guide-h">Add PAN to your Home Screen</h2>
+<ol><li>Tap the <b>Share</b> button <span class="share-ico" aria-hidden="true"></span> ${/ipad/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&!/iphone/i.test(navigator.userAgent)?'at the top of Safari':'at the bottom of Safari'}.</li>
+<li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. PAN appears on your home screen with its logo.</li></ol>
+<p class="note">Using Chrome on iPhone? Tap <b>Share</b> at the top right, then Add to Home Screen.</p><p><button class="btn" type="button">Got it</button></p>`;
+    d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});document.body.append(d)}
+  d.showModal()};
+const done=()=>{all('[data-install]').forEach(b=>b.hidden=true);document.querySelector('.install-bar')?.remove();all('[data-installed]').forEach(x=>x.hidden=false)};
+const install=async()=>{
+  if(ios)return guide();
+  if(prompt){const p=prompt;prompt=null;try{p.prompt();const r=await p.userChoice;if(r.outcome==='accepted')done()}catch{location.href=root+'app/'}return}
+  location.href=root+'app/'};
+const bar=()=>{if(standalone||!phone||later()||document.querySelector('.install-bar'))return;
+  const b=document.createElement('div');b.className='install-bar';b.setAttribute('role','region');b.setAttribute('aria-label','Install the PAN app');
+  b.innerHTML=`<img src="${root}icons/icon-192.png" alt="" width="44" height="44"><div><b>Get the PAN app</b><span>On your home screen, with the PAN logo</span></div><button class="btn" type="button">${ios?'How to':'Install'}</button><button class="x" type="button" aria-label="Not now">×</button>`;
+  b.querySelector('.btn').onclick=install;
+  b.querySelector('.x').onclick=()=>{try{localStorage.setItem('pan-install-later',Date.now()+14*864e5)}catch{}b.classList.add('out');setTimeout(()=>b.remove(),300)};
+  document.body.append(b);requestAnimationFrame(()=>b.classList.add('in'))};
+const offer=()=>{if(standalone)return;all('[data-install]').forEach(b=>b.hidden=false);setTimeout(bar,2500)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-install]');if(b){e.preventDefault();install()}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;offer()});
+addEventListener('appinstalled',done);
+if(standalone)done();else if(ios)offer();
 }

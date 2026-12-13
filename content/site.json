@@ -13,110 +13,136 @@
   "manageSubscription": "https://billing.stripe.com/p/login/5kA4hacuiaCL4LucMM",
   "nav": [
     [
-      "Home",
-      "/",
-      [
-        [
-          "2024 event sponsors",
-          "/event-sponsors/"
-        ],
-        [
-          "Business Incubation and Techno-Entrepreneurship Center (BiTec)",
-          "/call-for-project/"
-        ],
-        [
-          "Donate now, support PAN",
-          "/donate/"
-        ]
-      ]
-    ],
-    [
-      "About PAN",
+      "About",
       "/about-us/",
       [
         [
+          "About PAN",
+          "/about-us/",
+          "Our story, mission and programs"
+        ],
+        [
           "Board of Governors",
-          "/board-of-governors/"
+          "/board-of-governors/",
+          "The people who lead PAN"
         ],
         [
           "PAN history",
-          "/about-us/#history"
-        ],
-        [
-          "Contact us",
-          "/contact-us-3/"
-        ],
-        [
-          "Directory",
-          "/student-directory/"
-        ],
-        [
-          "Gallery",
-          "/university-gallery/"
+          "/about-us/#history",
+          "From 1954 to today"
         ],
         [
           "News",
-          "/news-builder/"
+          "/news-builder/",
+          "Accomplishments and updates"
+        ],
+        [
+          "Gallery",
+          "/university-gallery/",
+          "Photos from our gatherings"
+        ],
+        [
+          "Contact us",
+          "/contact-us-3/",
+          "Phone, email and a message form"
         ]
       ]
     ],
     [
-      "Members & events",
+      "Membership",
+      "/register-2/",
+      [
+        [
+          "Join PAN",
+          "/register-2/",
+          "Register as a member"
+        ],
+        [
+          "Membership dues",
+          "/checkout/",
+          "Monthly or yearly, priced by region"
+        ],
+        [
+          "Member help",
+          "/login-2/",
+          "How membership works, no account needed"
+        ],
+        [
+          "Manage subscription",
+          "https://billing.stripe.com/p/login/5kA4hacuiaCL4LucMM",
+          "Change your card, see receipts or cancel"
+        ],
+        [
+          "Members materials",
+          "/alumni-materials/",
+          "Bylaws, reports and downloads"
+        ],
+        [
+          "Directory",
+          "/student-directory/",
+          "Find fellow alumni"
+        ]
+      ]
+    ],
+    [
+      "Events",
       "/program-events/",
       [
         [
           "Programs and events",
-          "/program-events/"
-        ],
-        [
-          "Members",
-          "/login-2/"
-        ],
-        [
-          "Register",
-          "/register-2/"
-        ],
-        [
-          "Membership dues",
-          "/checkout/"
+          "/program-events/",
+          "What is coming up, and past events"
         ],
         [
           "Sponsorship",
-          "/event-sponsors/"
+          "/event-sponsors/",
+          "Our event sponsors and how to join them"
+        ],
+        [
+          "BiTec",
+          "/call-for-project/",
+          "Business Incubation and Techno-Entrepreneurship Center"
+        ],
+        [
+          "Donate",
+          "/donate/",
+          "Support PAN and its projects"
         ]
       ]
     ],
     [
-      "PAN members",
+      "Community",
       "/alumni-stories/",
       [
         [
           "Alumni stories",
-          "/alumni-stories/"
+          "/alumni-stories/",
+          "Where our graduates are now"
         ],
         [
-          "Published reports",
-          "/reports/"
-        ],
-        [
-          "Members materials",
-          "/alumni-materials/"
-        ],
-        [
-          "Jobs and career opportunity",
-          "/career-opportunity/"
+          "Jobs and careers",
+          "/career-opportunity/",
+          "Openings shared by members"
         ],
         [
           "Scholarships",
-          "/scholarships/"
+          "/scholarships/",
+          "Support for current students"
+        ],
+        [
+          "Published reports",
+          "/reports/",
+          "Bylaw, assembly highlights and project reports"
         ],
         [
           "Forum",
-          "/blog/"
+          "/blog/",
+          "Discussion and comments on PAN news"
         ],
         [
           "Resources",
-          "/jobs/"
+          "/jobs/",
+          "Benefits of being a PAN member"
         ]
       ]
     ]

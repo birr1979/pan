@@ -1,7 +1,10 @@
 // Admin dashboard: sign in, then manage board members, news, photos and site settings.
 // Saves go to GitHub through its API; the "Build site" workflow then rebuilds the public site.
-// The GitHub key is stored encrypted in admin.json (made by `node admin-setup.mjs`):
-// only the right email + password unlock it.
+// admin.json holds the GitHub key, encrypted. Format 2 (several admins): {admins:[...],vault}.
+// Each admin entry is locked with that admin's email + password and holds the shared site key k;
+// k unlocks the vault, which holds the GitHub key. So any admin can add or remove admins, or replace
+// an expired GitHub key, without knowing anyone else's password. Names (labels) are public; emails and passwords are not.
+// The older single-admin format (written by `node admin-setup.mjs`) is upgraded at the first sign-in.
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const root=document.documentElement.dataset.root,KEY='pan-admin';
@@ -25,8 +28,20 @@ async function lock(email,password,payload){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(email.trim().toLowerCase()+'\n'+password),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},base,{name:'AES-GCM',length:256},false,['encrypt']);
   const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload))));
-  return JSON.stringify({iterations,salt:b64(salt),iv:b64(iv),data:b64(data)})+'\n';
+  return{iterations,salt:b64(salt),iv:b64(iv),data:b64(data)};
 }
+const aes=(k,use)=>crypto.subtle.importKey('raw',bytes(k),'AES-GCM',false,[use]);
+async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(k,'encrypt'),new TextEncoder().encode(JSON.stringify(obj)))))}}
+async function open(k,v){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v.iv)},await aes(k,'decrypt'),bytes(v.data))))}
+const newKey=()=>b64(crypto.getRandomValues(new Uint8Array(32))),newId=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const pack=f=>enc(JSON.stringify(f,null,1)+'\n');
+// Tries every admin entry; returns the GitHub details plus who signed in.
+async function signIn(email,password,c){
+  if(!c.admins){const x=await unlock(email,password,c);return{x,old:true}}
+  for(const a of c.admins){let k;try{k=(await unlock(email,password,a)).k}catch{continue}return{x:{...await open(k,c.vault),k,id:a.id,label:a.label}}}
+  throw Error('no match');
+}
+const ADMIN='static/admin.json';
 const strong=(a,b)=>{if(a!==b)throw Error('The two new passwords do not match.');if(a.length<14)throw Error('Use at least 14 characters. A short sentence you will remember works well.')};
 const session=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}};
 
@@ -36,7 +51,7 @@ async function gh(p,opt={}){
   const r=await fetch(`${s.api||'https://api.github.com'}/repos/${s.repo}/${p}`,{cache:'no-store',...opt,
     headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})}});
   if(r.ok)return r.status===204?{}:r.json();
-  if(r.status===401)throw Error('GitHub no longer accepts the saved key. It may have expired: make a new one and run admin-setup again.');
+  if(r.status===401)throw Error('GitHub no longer accepts the saved key. It may have expired: make a new one on GitHub and paste it under Settings, GitHub key.');
   if(r.status===403)throw Error('The saved GitHub key is not allowed to do this. Check it has Contents: Read and write.');
   if(r.status===404)throw Error('Not found on GitHub. Reload the page and try again.');
   if(r.status===409||r.status===422)throw Error('This changed somewhere else in the meantime. Reload the page and make your change again.');
@@ -247,11 +262,51 @@ ${site.dues.map((d,i)=>`<fieldset><legend>${esc(d.region)}</legend>
 <form id="pw" class="wide-form"><h2>Change your admin password</h2>
 <label>New password <span class="note">at least 14 characters</span><input name="p1" type="password" autocomplete="new-password" required></label>
 <label>New password again <input name="p2" type="password" autocomplete="new-password" required></label>
-<div class="savebar"><button class="btn" data-save>Change password</button></div></form>`;
+<div class="savebar"><button class="btn" data-save>Change password</button></div></form>
+<form id="adm" class="wide-form"><h2>Admins</h2><p class="note">Everyone here can sign in and change the whole website. Their names are visible in the website's public code; emails and passwords are not.</p>
+<ul class="rows" id="adm-list"><li>Loading…</li></ul>
+<h3>Add an admin</h3>
+<label>Their name <span class="note">as it should show in this list</span><input name="label" required></label>
+<label>Their email <span class="note">they sign in with this</span><input name="email" type="email" autocomplete="off" required></label>
+<label>Temporary password <span class="note">at least 14 characters; they change it after signing in</span><input name="p1" type="password" autocomplete="new-password" required></label>
+<label>Temporary password again <input name="p2" type="password" autocomplete="new-password" required></label>
+<div class="savebar"><button class="btn" data-save>Add admin</button></div></form>
+<form id="key" class="wide-form"><h2>GitHub key</h2><p class="note">The website saves changes with a GitHub key, which expires. Before it does, make a new one on GitHub (Settings, Developer settings, Fine-grained tokens; pan repository; Contents and Workflows: Read and write) and paste it here. Every admin keeps working.</p>
+<label>New GitHub key <input name="token" autocomplete="off" spellcheck="false" required></label>
+<div class="savebar"><button class="btn" data-save>Replace GitHub key</button></div></form>`;
   $('#pw').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);save(async()=>{strong(d.get('p1'),d.get('p2'));const s=session();
-    let sha;try{sha=(await gh(`contents/static/admin.json?${ref()}`)).sha}catch{}
-    await put('static/admin.json',enc(await lock(s.email,d.get('p1'),{token:s.token,repo:s.repo,branch:s.branch,api:s.api})),'Change admin password',sha);
+    const {sha,data:f}=await getJSON(ADMIN);const i=f.admins?.findIndex(a=>a.id===s.id);
+    if(!f.admins||i<0)throw Error('Your admin entry was not found. Sign out, sign in again and retry.');
+    f.admins[i]={id:s.id,label:f.admins[i].label,...await lock(s.email,d.get('p1'),{k:s.k})};
+    await put(ADMIN,pack(f),'Change admin password',sha);
     e.target.reset();return 'Password changed. Use the new one next time you sign in (it takes effect in 5 to 10 minutes).'})};
+  // Admins: list, add, remove
+  const team=$('#adm-list'),drawAdmins=async()=>{const {data:f}=await getJSON(ADMIN);const me=session().id;
+    team.innerHTML=(f.admins||[]).map(a=>`<li><b>${esc(a.label)}</b><span>${a.id===me?'You':`<button type="button" class="linkish" data-rm="${esc(a.id)}">Remove</button>`}</span></li>`).join('')};
+  drawAdmins().catch(()=>{team.innerHTML='<li>Could not load the admin list.</li>'});
+  $('#adm').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);save(async()=>{
+    const label=d.get('label').trim(),email=d.get('email').trim();if(!label)throw Error('Add their name.');if(!email.includes('@'))throw Error('Add their email.');
+    strong(d.get('p1'),d.get('p2'));const {sha,data:f}=await getJSON(ADMIN);
+    if(f.admins.some(a=>a.label.toLowerCase()===label.toLowerCase()))throw Error(`There is already an admin called “${label}”. Use another name, for example with a last initial.`);
+    f.admins.push({id:newId(),label,...await lock(email,d.get('p1'),{k:session().k})});
+    await put(ADMIN,pack(f),`Add admin ${label}`,sha);e.target.reset();await drawAdmins();
+    return `${label} is now an admin. Send them the sign-in page, their email and the temporary password privately (not in the same message). They can sign in in about 5 to 10 minutes and should change the password under Settings.`})};
+  team.onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const name=b.closest('li').querySelector('b').textContent;
+    if(!confirm(`Remove ${name} as an admin? They will no longer be able to sign in.`))return;
+    save(async()=>{const {sha,data:f}=await getJSON(ADMIN);f.admins=f.admins.filter(a=>a.id!==b.dataset.rm);await put(ADMIN,pack(f),`Remove admin ${name}`,sha);await drawAdmins();
+      return `${name} can no longer sign in (in about 5 to 10 minutes). If you are worried they kept a copy of the GitHub key, also replace it below.`})};
+  // Replace the shared GitHub key (for example when it expires): only the vault changes, every admin keeps working
+  $('#key').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),token=d.get('token').trim();save(async()=>{const s=session();
+    const api=(p,o={})=>fetch(`${s.api||'https://api.github.com'}/repos/${s.repo}/${p}`,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})}});
+    const r=await api('');const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error('GitHub did not accept that key. Make sure you copied all of it and that it is for the '+s.repo+' repository.');
+    if(!j.permissions?.push)throw Error('That key can read the website but cannot change it. Give it Contents and Workflows: Read and write.');
+    // uses the new key throughout, so this also works after the old key has expired
+    const cur=await(await api(`contents/${ADMIN}?ref=${encodeURIComponent(s.branch)}`)).json(),f=JSON.parse(dec(cur.content));
+    f.vault=await seal(s.k,{token,repo:s.repo,branch:s.branch,api:s.api});
+    const w=await api(`contents/${ADMIN}`,{method:'PUT',body:JSON.stringify({message:'Replace the website GitHub key',branch:s.branch,content:pack(f),sha:cur.sha})});
+    if(!w.ok)throw Error(`GitHub could not save the new key (error ${w.status}). Please try again.`);sessionStorage.setItem(KEY,JSON.stringify({...s,token}));e.target.reset();
+    return 'GitHub key replaced for every admin. You can now delete the old key on GitHub.'})};
   const f=$('#set');f.oninput=mark;
   f.onsubmit=e=>{e.preventDefault();save(async()=>{const d=new FormData(f);
     for(const k of['motto','phone','email','address','facebook','donate','manageSubscription','zelle'])site[k]=d.get(k).trim();
@@ -266,8 +321,16 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();const d=new FormData(form),b=$('button',form);b.disabled=true;say('Checking…');
   try{
     let c;try{c=await(await fetch(root+'admin.json',{cache:'no-store'})).json()}catch{throw Error('Admin sign-in is not set up yet.')}
-    let x;try{x=await unlock(d.get('email'),d.get('password'),c)}catch{throw Error('Wrong email or password.')}
-    sessionStorage.setItem(KEY,JSON.stringify({...x,email:d.get('email').trim()}));form.reset();shell();await route();
+    let r;try{r=await signIn(d.get('email'),d.get('password'),c)}catch{throw Error('Wrong email or password.')}
+    let x=r.x;
+    if(r.old){ // upgrade the single-admin file to the several-admins format, keeping this sign-in
+      say('Upgrading admin sign-in…');const k=newKey(),id=newId(),label='Site owner',{token,repo,branch,api}=x;
+      sessionStorage.setItem(KEY,JSON.stringify({token,repo,branch,api,k,id,label,email:d.get('email').trim()}));
+      let sha;try{sha=(await gh(`contents/${ADMIN}?${ref()}`)).sha}catch{}
+      await put(ADMIN,pack({admins:[{id,label,...await lock(d.get('email'),d.get('password'),{k})}],vault:await seal(k,{token,repo,branch,api})}),'Upgrade admin sign-in to allow several admins',sha);
+    }else sessionStorage.setItem(KEY,JSON.stringify({...x,email:d.get('email').trim()}));
+    form.reset();say('');shell();await route();
+    const l=$('.tools .login');if(l){l.textContent='Dashboard';l.classList.add('signed-in')}
   }catch(x){say(x.message,true)}finally{b.disabled=false}
 });
 const forgot=$('#admin-forgot'),fl=$('#forgot-link');
@@ -282,12 +345,15 @@ forgot?.addEventListener('submit',async e=>{
     const r=await api('');const j=await r.json().catch(()=>({}));
     if(!r.ok)throw Error('GitHub did not accept that key. Make sure you copied all of it and that it is for the '+repo+' repository.');
     if(!j.permissions?.push)throw Error('That key can read the website but cannot change it. Give it Contents: Read and write.');
-    const cur=await api(`contents/static/admin.json?ref=${encodeURIComponent(branch)}`);const sha=cur.ok?(await cur.json()).sha:undefined;
+    const cur=await api(`contents/${ADMIN}?ref=${encodeURIComponent(branch)}`);const sha=cur.ok?(await cur.json()).sha:undefined;
     say('Saving your new password…');
-    const w=await api('contents/static/admin.json',{method:'PUT',body:JSON.stringify({message:'Reset admin password',branch,content:enc(await lock(d.get('email'),d.get('p1'),{token,repo,branch,api:base})),...(sha?{sha}:{})})});
+    // A new site key and vault are made with the new GitHub key, so only you are kept; other admins are added again from Settings.
+    const k=newKey(),label=d.get('label')?.trim()||'Site owner';
+    const file={admins:[{id:newId(),label,...await lock(d.get('email'),d.get('p1'),{k})}],vault:await seal(k,{token,repo,branch,api:base})};
+    const w=await api(`contents/${ADMIN}`,{method:'PUT',body:JSON.stringify({message:'Reset admin password',branch,content:pack(file),...(sha?{sha}:{})})});
     if(!w.ok)throw Error(`GitHub could not save the new password (error ${w.status}). Please try again.`);
     forgot.reset();forgot.hidden=true;form.hidden=false;
-    say('Done. Your new password works in about 5 to 10 minutes, once the website has updated. Then sign in here.');
+    say('Done. Your new password works in about 5 to 10 minutes, once the website has updated. Then sign in here. Any other admins need to be added again under Settings.');
   }catch(x){say(x.message,true)}finally{b.disabled=false}
 });
 if(session()){shell();route()}else{form.hidden=false;members.hidden=false}

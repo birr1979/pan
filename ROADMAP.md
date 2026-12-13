@@ -36,5 +36,6 @@
 - [x] Modern refresh, first pass: glass header, cards, pill buttons, gradients, scroll fade-in (2026-12-13)
 - [x] Admin dashboard: board, news, photos, settings (2026-12-13)
 - [x] Themes (PAN Blue, Heritage, Night, Royal, Auto) with theme-coloured logo; sparkle effects; gallery/news thumbnails; events calendar with countdown and add-to-calendar; home numbers row (fill real figures in Settings) (2026-12-13)
+- [x] Redesign 2026-12-13: new look (serif headings, floating menu, light page headers, price cards, bento home, photo strip, join panel, new footer); menu regrouped into About / Membership / Events / Community with descriptions and animation; several admins with shared GitHub key
 - [ ] Next ideas: image optimization (WebP/AVIF, sizes), video poster images, performance and accessibility audit
 - [ ] Motto "From Friendship To National Impact!" carried through the new design

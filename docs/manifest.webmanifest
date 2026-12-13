@@ -1,36 +1,100 @@
 {
+ "id": "./",
  "name": "Poly Alumni Network",
  "short_name": "PAN",
  "description": "From Friendship To National Impact!",
+ "lang": "en",
+ "dir": "ltr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#ffffff",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "background_color": "#f7f5f0",
  "theme_color": "#0072b5",
+ "categories": [
+  "social",
+  "education"
+ ],
  "icons": [
   {
    "src": "icons/icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "icons/icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "icons/screen-mobile.jpg",
+   "sizes": "390x844",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "PAN home screen"
+  },
+  {
+   "src": "icons/screen-wide.jpg",
+   "sizes": "1440x900",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "PAN website"
   }
  ],
  "shortcuts": [
   {
    "name": "Donate",
-   "url": "donate/"
+   "url": "donate/",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   },
   {
    "name": "Membership dues",
-   "url": "checkout/"
+   "url": "checkout/",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Events",
+   "url": "program-events/",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   },
   {
    "name": "News",
-   "url": "news-builder/"
+   "url": "news-builder/",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

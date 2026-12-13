@@ -14,7 +14,8 @@
 </form>
 <form id="admin-forgot" method="post" action="#" data-repo="birr1979/pan" data-branch="develop" hidden>
 <h2>Reset your admin password</h2>
-<p>Prove it is you with a GitHub key: on GitHub, signed in as the website's owner, open Settings, Developer settings, Fine-grained tokens, and generate a new token for the <b>pan</b> repository with <b>Contents</b> and <b>Workflows</b> set to Read and write. Paste it below. Forgot your GitHub password too? GitHub can email you a reset link.</p>
+<p>Prove it is you with a GitHub key: on GitHub, signed in as the website's owner, open Settings, Developer settings, Fine-grained tokens, and generate a new token for the <b>pan</b> repository with <b>Contents</b> and <b>Workflows</b> set to Read and write. Paste it below. Forgot your GitHub password too? GitHub can email you a reset link. This also signs out every other admin: add them again under Settings afterwards.</p>
+<label>Your name <span class="note">as shown in the admin list</span><input name="label" autocomplete="name" required></label>
 <label>Your admin email <input name="email" type="email" autocomplete="username" required></label>
 <label>GitHub key <input name="token" autocomplete="off" spellcheck="false" required></label>
 <label>New password <span class="note">at least 14 characters</span><input name="p1" type="password" autocomplete="new-password" required></label>
