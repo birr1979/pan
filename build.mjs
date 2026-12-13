@@ -15,7 +15,7 @@ for(const p of posts){p.url=`/${p.slug}/`;p.image||=p.body.match(/<img src="([^"
 const gear=(()=>{const n=16,p=[];for(let i=0;i<n;i++)for(const[a,r]of[[-.27,82],[-.17,98],[.17,98],[.27,82]]){const t=(i+a)*2*Math.PI/n;p.push((100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1))}
 return`<svg class="gear" viewBox="0 0 200 200" aria-hidden="true"><path fill-rule="evenodd" d="M${p.join('L')}ZM100 36a64 64 0 1 0 0 128a64 64 0 1 0 0-128Z"/></svg>`})();
 
-const portal=site.memberPortal,plan=n=>`${portal}/checkout/?plan=${n}`;
+const portal=site.memberPortal,plan=n=>site.payLinks?.[n]||`${portal}/checkout/?plan=${n}`;
 const card=(p,h='h2')=>`<article>${p.image?`<a href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${p.image}" alt="" loading="lazy"></a>`:`<div class="noimg">${gear}</div>`}<${h}><a href="${p.url}">${esc(p.title)}</a></${h}><time datetime="${p.date}">${date(p.date)}</time><p>${esc(p.excerpt)}</p></article>`;
 const news=(l,h)=>`<div class="news">${l.map(p=>card(p,h)).join('\n')}</div>`;
 const initials=n=>n.replace(/[,(].*/,'').split(' ').slice(0,2).map(w=>w[0]).join('');
@@ -54,7 +54,7 @@ ${p.noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href
 <header><div class="bar">
 <a class="logo" href="/"><img src="/logo.png" alt="Poly Alumni Network home" width="475" height="310"></a>
 <nav aria-label="Main"><ul>${site.nav.map(([t,u,s])=>`<li><div class="top">${link([t,u],url)}<button class="more" aria-expanded="false" aria-label="More in ${esc(t)}"></button></div><ul>${s.map(x=>`<li>${link(x,url)}</li>`).join('')}</ul></li>`).join('')}</ul></nav>
-<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><a class="btn ghost login" href="/login-2/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu">${lines}</button></div>
+<div class="tools"><a class="icon" href="/search/" aria-label="Search">${search}</a><a class="btn ghost login" href="/admin/">Login</a><a class="btn give" href="/donate/">Donate</a><button class="icon menu" aria-expanded="false" aria-label="Menu">${lines}</button></div>
 </div></header>
 <main id="main">
 ${p.home?fill(p.body):`<div class="head">${gear}<h1>${esc(p.title)}</h1>${p.date?`<p><time style="color:inherit" datetime="${p.date}">${date(p.date)}</time>${p.author?' by '+esc(p.author):''}</p>`:''}</div>
@@ -63,7 +63,7 @@ ${p.home?fill(p.body):`<div class="head">${gear}<h1>${esc(p.title)}</h1>${p.date
 <footer><div class="foot">
 <div><strong>${site.name}</strong><p>${esc(site.motto)}</p><a href="tel:+1${site.phone.replace(/\D/g,'')}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a><br>${esc(site.address)}<br><a href="${site.facebook}">Facebook</a></div>
 ${site.footer.map(([t,l])=>`<div><h2>${esc(t)}</h2><ul>${l.map(x=>`<li>${link(x)}</li>`).join('')}</ul></div>`).join('')}
-</div><p class="copy">© 2022–${new Date().getFullYear()} PAN Alumni Network, Poly Bahir Dar University · <a href="/admin/">Site admin</a></p></footer>
+</div><p class="copy">© 2022–${new Date().getFullYear()} PAN Alumni Network, Poly Bahir Dar University</p></footer>
 </body></html>`;
 
 // Root-absolute links become relative, so the site works at a domain root and under /pan/ on GitHub Pages.

@@ -1,10 +1,14 @@
 <!--
 {
-  "title": "Alumni login",
-  "description": "Log in to the PAN member portal."
+  "title": "PAN members",
+  "description": "Join PAN, pay your dues or manage your membership."
 }
 -->
 <p class="lead">Dear PAN member, welcome back!</p>
-<p>Your account, profile and subscription live in the PAN member portal.</p>
-<p class="actions"><a class="btn" href="{{portal}}/log-in/">Log in to the member portal</a> <a class="btn ghost" href="/register-2/">Register</a></p>
-<p><a href="/password-reset-2/">Lost your password?</a></p>
+<p>You do not need a website account. Everything is handled by email and by Stripe, our secure payment service.</p>
+<ul class="steps">
+<li><b>New to PAN?</b> <a href="/register-2/">Register as a member</a> and choose the dues for where you live.</li>
+<li><b>Already paying dues?</b> <a href="{{manage}}">Manage your subscription</a>: sign in with the email you used to pay, and Stripe sends you a link. You can update your card, see receipts or cancel.</li>
+<li><b>Changed your phone, email or address?</b> Email <a href="mailto:pan@polyalumninetwork.com?subject=Update%20my%20member%20details">pan@polyalumninetwork.com</a>.</li>
+</ul>
+<p class="actions"><a class="btn" href="/register-2/">Register</a> <a class="btn ghost" href="{{manage}}">Manage subscription</a></p>

@@ -1,15 +1,27 @@
 <!--
 {
-  "title": "Alumni registration",
-  "description": "Join the Poly Alumni Network and see membership dues by region."
+  "title": "Register as a PAN member",
+  "description": "Join the Poly Alumni Network: send your details and choose your membership dues.",
+  "wide": true
 }
 -->
-<p class="lead">You are one step from working together with the PAN family. Thank you for being a PAN member!</p>
+<p class="lead">You are one step from working together with the PAN family. Thank you for joining!</p>
 <ol class="steps">
-<li><b>Create your account</b> with your name, username and email in the member portal.</li>
-<li><b>Choose your dues</b> for the region where you live.</li>
-<li><b>Stay in touch</b> by keeping your contact details up to date.</li>
+<li><b>Send your details</b> with the form below.</li>
+<li><b>Choose your dues</b> for the region where you live and pay securely with Stripe.</li>
 </ol>
-<p class="actions"><a class="btn" href="{{portal}}/register-2/">Create your account</a> <a class="btn ghost" href="/login-2/">I already have one</a></p>
+<form data-mail="pan@polyalumninetwork.com" data-subject="New PAN member registration">
+<h2>Your details</h2>
+<label>Full name <input name="Name" autocomplete="name" required></label>
+<label>Email address <input name="Email" type="email" autocomplete="email" required></label>
+<label>Phone <input name="Phone" type="tel" autocomplete="tel"></label>
+<label>City and country where you live <input name="Lives in" autocomplete="address-level2"></label>
+<label>Field of study at Poly / BiT <input name="Field of study"></label>
+<label>Graduation year <input name="Graduation year" inputmode="numeric"></label>
+<label>Current work or organization <input name="Work"></label>
+<button class="btn">Write email</button>
+<p class="note">This opens your email app with your details ready to send.</p>
+</form>
 <h2>Membership dues</h2>
 {{dues}}
+<p>Already a member? <a href="{{manage}}">Manage your subscription</a>.</p>

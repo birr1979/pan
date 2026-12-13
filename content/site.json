@@ -69,15 +69,15 @@
           "/program-events/"
         ],
         [
-          "Alumni login",
+          "Members",
           "/login-2/"
         ],
         [
-          "Alumni register",
+          "Register",
           "/register-2/"
         ],
         [
-          "Alumni profile",
+          "Membership dues",
           "/alumni-profile-2/"
         ],
         [
@@ -99,7 +99,7 @@
           "/reports/"
         ],
         [
-          "Restricted materials",
+          "Members materials",
           "/alumni-materials/"
         ],
         [
@@ -144,10 +144,10 @@
       ]
     ],
     [
-      "Account",
+      "Members",
       [
         [
-          "Profile",
+          "Membership dues",
           "/alumni-profile/"
         ],
         [
@@ -155,8 +155,8 @@
           "/alumni-stories/"
         ],
         [
-          "Password",
-          "/password-reset-2/"
+          "Manage subscription",
+          "https://billing.stripe.com/p/login/5kA4hacuiaCL4LucMM"
         ],
         [
           "Downloads",
@@ -218,5 +218,6 @@
       "yplan": 10,
       "page": "/alumni-profile-3/"
     }
-  ]
+  ],
+  "payLinks": {}
 }
