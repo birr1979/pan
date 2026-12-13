@@ -1,1 +1,16 @@
-{"iterations":600000,"salt":"OhrVyhLFQNo9oScqc6gJgA==","iv":"9Hqyw6rsqDSDXDNQ","data":"I3NcAFNWxJ35pq9D+bS2hJv30PJQ8088DlUy/oLbJl8DoRPyORDcqpS5yKyQhWlZowgvJPg5Xq4/0UNOh/N0LWElX86BkK6M9J63m/K46cVQyEePH58ZboqRQ+rOF5Ehes1G5yYBuOfW7elaBKp+HVNb1XyA0PYLWR9ISCuKdJkZHxB/D/3cl5/2jC5o6d9EcxnzhPCrioa5xuyfvC/6r2oiAnjieixWT3lS1dzSOj9rlcNd/K7c+jbZ1VRvaUJQDw=="}
+{
+ "admins": [
+  {
+   "id": "d0218305fd64",
+   "label": "Site owner",
+   "iterations": 600000,
+   "salt": "rW/ei8+tkCKvGi5+HAqh9Q==",
+   "iv": "Caf5vnUmmY4W1d8e",
+   "data": "RrzuTxJo6EkqkrJtykMHFnocc5aPFMm4MVwDZWSZMUpYrkKCGGBvCwGn5obFigrp4RXtCT3PGIA/UCVC6/btAmUkvs4="
+  }
+ ],
+ "vault": {
+  "iv": "F6gI7svA/VUB15w6",
+  "data": "7NdHeSboY+KWWukXaYXEcYIRSHLDgJOCSfohAR41LkdNcF876FCY7yuueWPptoFxI2OsG0xl2zB0Ebe62utJsbN0xF/wtiJNr7YIST45KtG03ODnzEjb9r+a571GrIavbqBQv7UvVAIdBo8bhXdLMkUroaZoqJT5NmB5sWDcLN3OT2hUBBCrqma0ReZ+aWpPjXUExcRTGAiUzyHgxfngbI8NQKlKH5Uoc5pJHODsW2XuFyz2g5xn/D4M2xljhwpj5Q=="
+ }
+}
