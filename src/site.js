@@ -59,3 +59,23 @@ if(a){
   document.body.append(bar);document.body.classList.add('has-adminbar');
 }
 }
+
+// Membership dues: show the visitor's region first, guessed from the device time zone
+// (nothing is sent anywhere). Every region stays listed.
+{
+const rows=[...document.querySelectorAll('table.dues tbody tr[data-r]')];
+if(rows.length){
+  const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',c=z.split('/')[0];
+  const south=/^America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|La_Paz|Montevideo|Asuncion|Guayaquil|Cayenne|Paramaribo|Guyana|Belem|Fortaleza|Recife|Manaus|Bahia|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Punta_Arenas|Eirunepe)/;
+  const r=c==='Africa'||/^Indian\/(Antananarivo|Comoro|Mayotte|Mauritius|Reunion|Mahe)/.test(z)?'af'
+    :c==='Asia'||c==='Indian'||south.test(z)?'sa'
+    :/^(America|Europe|Australia|Pacific|Atlantic|Arctic)$/.test(c)?'na':'';
+  const row=rows.find(x=>x.dataset.r===r);
+  if(row){
+    row.classList.add('mine');row.parentNode.prepend(row);
+    const n=document.createElement('p');n.className='note';
+    n.textContent=`Your region is shown first and highlighted, based on your device's time zone. Live somewhere else? Choose your region below.`;
+    row.closest('.scroll,table').before(n);
+  }
+}
+}

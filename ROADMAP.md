@@ -1,7 +1,7 @@
 # PAN website roadmap
 
 ## Now: finish moving off WordPress
-- [ ] Stripe payment links for membership dues (6 plans: monthly and yearly for 3 regions) → add to `payLinks` in `content/site.json`
+- [ ] Stripe payment links for membership dues (6 plans: monthly and yearly for 3 regions; old WordPress plans 6,4 / 7,8 / 9,10 incl. one-time sign-up fee) → add to `payLinks` in `content/site.json`
 - [ ] Export the member list from WordPress (keep it private, not in this repo)
 - [ ] Download the members-only materials from WordPress
 - [ ] Point polyalumninetwork.com at GitHub Pages (DNS at AwardSpace; keep the MX/SPF email records) and set the custom domain in Settings > Pages

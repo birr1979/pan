@@ -138,3 +138,4 @@ body.has-adminbar{padding-bottom:64px}body.has-adminbar .savebar{bottom:52px}
 .motto{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
 .motto span{display:block;color:#bfe3ff}
 .pricing{margin:0 0 2.5em}.pricing stripe-pricing-table{display:block;margin-top:20px;min-height:420px}
+.dues tr.mine{background:var(--tint)}.dues tr.mine th::after{content:"Your region";display:block;width:max-content;margin-top:6px;padding:2px 8px;border-radius:99px;background:var(--blue);color:#fff;font-size:12px;font-weight:700}
