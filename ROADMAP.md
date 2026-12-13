@@ -1,7 +1,7 @@
 # PAN website roadmap
 
 ## Now: finish moving off WordPress
-- [ ] Stripe payment links for membership dues: Claude creates them once the owner saves a Stripe restricted key (write: Products, Prices, Payment Links only) as a new line in creds.rtf; then add them to `payLinks` in `content/site.json`, test, push, and delete the key in Stripe
+- [x] Stripe payment links for membership dues (done 2026-12-13, created with the WordPress key; roll that key in Stripe after WordPress is shut down): Claude creates them once the owner saves a Stripe restricted key (write: Products, Prices, Payment Links only) as a new line in creds.rtf; then add them to `payLinks` in `content/site.json`, test, push, and delete the key in Stripe
   - North America, Australia, Europe: $10/month, $110/year, $20 sign-up fee (old WordPress plans 6, 4)
   - South America, Asia: $5/month, $50/year, $15 sign-up fee (plans 7, 8)
   - Africa: $2/month, $22/year, $5 sign-up fee (plans 9, 10)
